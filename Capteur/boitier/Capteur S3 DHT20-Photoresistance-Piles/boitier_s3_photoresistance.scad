@@ -1,12 +1,13 @@
 // =============================================================================
 //  boitier_s3_photoresistance.scad – Boîtier du Capteur S3 de la cave (ThCave) sur piles (XIAO ESP32-S3 + Wio-SX1262,
 //  4 piles AA, interrupteur, photorésistance du détecteur jour / nuit, DHT20), posé. Copie du boîtier « Capteur S3
-//  DHT20-Cuve-Piles » : la photorésistance (derrière un trou de la paroi basse) remplace le fil du flotteur.
+//  DHT20-Cuve-Piles » : la photorésistance (derrière un trou de la paroi droite, en face du bornier J6 de la carte)
+//  remplace le fil du flotteur.
 // -----------------------------------------------------------------------------
 //  Pièces :
 //    - BOÎTE (PETG), en haut : fond + parois, 4 plots de la carte ; sous le fond : 2 bossages des vis du support de
-//      piles (côté carte) et trou des fils des piles ; paroi basse : trou de la photorésistance + tube qui la
-//      tient (sur une nervure), trou de l'interrupteur MTS-102 ; paroi haute : trou M3 du DHT20 (vissé
+//      piles (côté carte) et trou des fils des piles ; paroi droite : trou de la photorésistance + tube qui la
+//      tient (sur une nervure) ; paroi basse : trou de l'interrupteur MTS-102 ; paroi haute : trou M3 du DHT20 (vissé
 //      dehors) et trou de son câble, appui de l'antenne Wi-Fi souple (dedans) ; paroi gauche : appui de l'antenne
 //      LoRa souple (dedans) ;
 //      4 colonnes aux coins (à l'extérieur) : vis du couvercle en haut, vis du socle en bas ;
@@ -55,11 +56,13 @@ xiao_pcb = [33, 18];
 xiao_usb = 16.5;
 xiao_dessus = 25;
 
-/* [Photorésistance (paroi basse)] */
-// GL5528 (Ø 5) enfoncée par l'intérieur dans un tube collé à la paroi, sa face au ras du trou ; ses pattes sortent
-// au bout du tube, fils courts vers D2 / D3 (+ 10 kΩ vers GND). Centre du trou (X, Z), Ø du trou, tube (Ø ext., longueur)
-photo_x = 14.5;
-photo_hauteur = 12;
+/* [Photorésistance (paroi droite, en face de J6)] */
+// GL5528 (Ø 5) enfoncée par l'intérieur dans un tube collé à la paroi droite, sa face au ras du trou ; ses pattes
+// sortent au bout du tube et vont directement dans le bornier J6 de la carte (≈ 10 mm plus loin, entrée des fils
+// vers la paroi droite ; R6 10 kΩ est sur la carte). Centre du trou (Y, Z) : Y = milieu de J6 (PCB 4,1 ; 37,5),
+// Z ≈ hauteur des vis de J6 ; Ø du trou, tube (Ø ext., longueur). Révision du 2026-11-28 (avant : paroi basse X 14,5).
+photo_y = 42.5;
+photo_hauteur = 10;
 photo_trou = 5.2;
 photo_tube = [8, 6];
 // Nervure sous le tube jusqu'au fond (impression sans support) : largeur
@@ -165,10 +168,10 @@ module contour() {
     }
 }
 
-// Tube de la photorésistance contre la paroi basse, posé sur une nervure (percé avec le trou, dans boite())
+// Tube de la photorésistance contre la paroi droite, posé sur une nervure (percé avec le trou, dans boite_complete())
 module tube_photoresistance() {
-    translate([photo_x, 0, photo_hauteur]) rotate([-90, 0, 0]) cylinder(d = photo_tube[0], h = photo_tube[1]);
-    translate([photo_x - photo_nervure / 2, 0, 0]) cube([photo_nervure, photo_tube[1], photo_hauteur]);
+    translate([L - photo_tube[1], photo_y, photo_hauteur]) rotate([0, 90, 0]) cylinder(d = photo_tube[0], h = photo_tube[1]);
+    translate([L - photo_tube[1], photo_y - photo_nervure / 2, 0]) cube([photo_tube[1], photo_nervure, photo_hauteur]);
 }
 
 module boite() {
@@ -281,18 +284,19 @@ module composants() {
     piece_pcb([3.2, 22], [6.1, 12.4, 13], "white");               // J1 DHT20 (fiche JST-XH branchée)
     piece_pcb([11, 60.6], [10, 7.6, 10], "royalblue");            // J3 piles (bornier XY301V)
     piece_pcb([21.5, 61.6], [7.4, 6.1, 13], "white");             // J4 interrupteur (fiche JST-XH)
-    // J5 (flotteur) non monté sur ThCave
-    for (p = [[39.8, 41.5], [43.3, 41.5]]) piece_pcb(p, [2.5, 2.5, 9], "tan");   // R4, R5 debout
+    // J5, R4, R5, C7 (flotteur) non montés sur ThCave
+    piece_pcb([4.1, 37.5], [7.6, 10, 10], "royalblue");           // J6 photorésistance (bornier XY301V, tourné)
+    piece_pcb([22.08, 38.9], [6.5, 2.5, 2.5], "tan");             // R6 10 kΩ couchée
     piece_pcb([39, 52], [6.3, 6.3, 11], "navy");                  // C5 470 µF
     piece_pcb([16.5, 52], [5, 5, 11], "navy");                    // C3 10 µF
     piece_pcb([37, 4.5], [5, 5, 11], "navy");                     // C2 10 µF
     piece_pcb([23.5, 51.5], [4.6, 3.6, 8], "black");              // U1 MCP1700
     piece_pcb([8, 52], [8, 2.5, 3], "black");                     // D2 1N5819
     for (x = [9.5, 13, 16.5, 20]) piece_pcb([x, 31], [2, 2, 8], "red");         // TP1–TP4
-    // photorésistance : tête Ø 5 au ras du trou (dehors), pattes au bout du tube
-    translate([photo_x, -paroi, photo_hauteur]) rotate([-90, 0, 0]) {
+    // photorésistance : tête Ø 5 au ras du trou (dehors), pattes jusqu'au bornier J6
+    translate([L + paroi, photo_y, photo_hauteur]) rotate([0, -90, 0]) {
         color("orangered") cylinder(d = 5, h = 2.2);
-        color("silver") for (s = [-1, 1]) translate([s * 1.7, 0, 0]) cylinder(d = 0.5, h = paroi + photo_tube[1] + 8);
+        color("silver") for (s = [-1, 1]) translate([0, s * 1.7, 0]) cylinder(d = 0.5, h = paroi + photo_tube[1] + 13);
     }
     // interrupteur : corps derrière la paroi basse, levier dehors
     translate([interrupteur_x, 0, interrupteur_hauteur]) {
@@ -320,8 +324,8 @@ module boite_complete() {
     difference() {
         union() { boite(); tube_photoresistance(); }
         trous_vis_piles();
-        // trou de la photorésistance à travers la paroi basse et le tube
-        translate([photo_x, -paroi - 1, photo_hauteur]) rotate([-90, 0, 0]) cylinder(d = photo_trou, h = paroi + photo_tube[1] + 2);
+        // trou de la photorésistance à travers la paroi droite et le tube
+        translate([L - photo_tube[1] - 1, photo_y, photo_hauteur]) rotate([0, 90, 0]) cylinder(d = photo_trou, h = paroi + photo_tube[1] + 2);
     }
 }
 

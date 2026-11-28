@@ -1,13 +1,14 @@
 # Capteur S3 de la cave (ThCave, photorésistance, sur piles) — Boîtier
 
-Version du 2026-11-01. **État : tracé, pas encore imprimé.** Copie du boîtier « Capteur S3 DHT20-Cuve-Piles »
-(`../Capteur S3 DHT20-Cuve-Piles/`) : mêmes pièces et mêmes cotes, la **photorésistance** du détecteur jour / nuit
-(derrière un trou de la paroi basse) **remplace le fil du flotteur**. Carte : `../../pcb/Capteur S3/CapteurS3.md`
-(§ 1.1 d pour le détecteur jour / nuit).
+Version du 2026-11-01, **révisée le 2026-11-28** : la photorésistance passe de la paroi basse à la **paroi droite**, en
+face du bornier **J6** ajouté sur la carte (ses pattes vont directement dans J6, sans fil). **État : tracé, pas encore
+imprimé.** Copie du boîtier « Capteur S3 DHT20-Cuve-Piles » (`../Capteur S3 DHT20-Cuve-Piles/`) : mêmes pièces et
+mêmes cotes, la **photorésistance** du détecteur jour / nuit **remplace le fil du flotteur**. Carte :
+`../../pcb/Capteur S3/CapteurS3.md` (§ 1.1 d pour le détecteur jour / nuit).
 
 Source OpenSCAD commentée : `boitier_s3_photoresistance.scad` (réglages dans Fenêtre > Customizer). Pièces à imprimer :
 `s3_photo_boite.stl`, `s3_photo_couvercle.stl`, `s3_photo_socle.stl` et `s3_photo_trappe.stl` (PETG opaque) ; seule la
-boîte diffère de celle de la cuve. Aperçus : `apercu_eclate.png`, `apercu_dessus.png` (boîte), `apercu_paroi_basse.png`.
+boîte diffère de celle de la cuve. Aperçus : `apercu_eclate.png`, `apercu_dessus.png` (boîte), `apercu_paroi_droite.png`.
 
 ## 1. Besoins (boîtier de la cuve, 2026-10-25 ; photorésistance, 2026-11-01)
 
@@ -18,7 +19,7 @@ boîte diffère de celle de la cuve. Aperçus : `apercu_eclate.png`, `apercu_des
 | Disposition | **deux pièces empilées** : boîte de la carte en haut, **socle des piles en dessous**, réunis par 4 vis M3 |
 | Piles | support 4 × AA (`Composants\Alimentation\Boitier 4 x AA\Mesures.md`) vissé sous le fond de la boîte, piles vers le bas, **trappe à glissière sous le socle**, sans outil, cran, sortie par le **côté gauche** |
 | Interrupteur | **MTS-102** dans la paroi basse |
-| Photorésistance | **dans le boîtier**, derrière un **trou Ø 5,2 de la paroi basse** (à la place de la fente du flotteur), fils courts ; le boîtier se pose paroi basse tournée vers la lampe |
+| Photorésistance | **dans le boîtier**, derrière un **trou Ø 5,2 de la paroi droite**, en face du bornier J6 de la carte, pattes directement dans J6 (2026-11-28 ; avant : paroi basse) ; le boîtier étant posé, on l'oriente paroi droite vers la lampe |
 | DHT20 | **dehors, sur la paroi haute** (on retourne le boîtier pour changer les piles) |
 | Antennes | Wi-Fi et LoRa souples, à l'intérieur |
 | Prise USB | **pas de fente** : on ouvre le couvercle pour programmer (interrupteur sur ARRÊT avant de brancher l'USB, aucune protection sur la carte) |
@@ -54,13 +55,13 @@ Vue de dessus (couvercle retiré) :
  ░ │ ┌─────────────────────────────┐                      │
  L │ │ XIAO S3 + Wio          [J1] │                      │
  o │ │                             │                      │
- R │ │      carte 46 × 65          │                      │
- a │ │      (tournée de 180°)      │                      │
+ R │ │      carte 46 × 65     [J6]═│═══════════▣ tube    ◉│ ← photorésistance
+ a │ │      (tournée de 180°)      │   (pattes)           │   (paroi droite)
    │ │ [J5]   [J4]   [J3]          │                      │
    │ └─────────────────────────────┘          ▯ fils piles│
-   │   ▣ tube                                             │
-   └────◉──────[MTS]──────────────────────────────────────┘
-        ↑ photorésistance   ↑ interrupteur (paroi basse)
+   │                                                      │
+   └───────────[MTS]──────────────────────────────────────┘
+               ↑ interrupteur (paroi basse)
 ```
 
 Coordonnées ci-dessous : X depuis la paroi gauche intérieure, Y depuis la paroi basse intérieure, Z depuis le fond
@@ -72,20 +73,24 @@ intérieur de la boîte (négatif dans le socle).
 
 - Vissée sur **4 plots** Ø 7 × 4 mm (vis M3 dans le PETG, avant-trou Ø 2,5), aux trous de la carte (3,5 mm des coins).
 - **Tournée de 180°** par rapport au dessin EasyEDA : borniers J3 (piles), J4 (interrupteur), J5 (flotteur, non monté) en bas,
-  J1 (DHT20) à droite, XIAO en haut à gauche.
+  J1 (DHT20) et J6 (photorésistance, sous J1) à droite, XIAO en haut à gauche.
 - Bord de la carte à 2 mm de la paroi gauche (antenne LoRa), 16 mm de la paroi droite, **15 mm de la paroi basse** (fils
   des borniers, serre-câble, interrupteur) et 3 mm de la paroi haute.
 - XIAO + Wio empilés sur barrettes femelles : dessus du Wio **estimé à 25 mm** au-dessus de la carte (Z ≈ 30,6), soit
   2,4 mm sous le couvercle.
 
-### 3.2 Photorésistance (paroi basse)
+### 3.2 Photorésistance (paroi droite, en face de J6)
 
-- **Trou Ø 5,2** (photorésistance GL5528, Ø 5) à **X = 14,5 mm** (place de l'ancienne fente du flotteur), **Z = 12 mm**.
-- **Tube** Ø 8 (intérieur 5,2) de 6 mm de long, collé à la paroi à l'intérieur, posé sur une **nervure** de 3 mm jusqu'au
-  fond (impression sans support). La photorésistance s'y enfonce **par l'intérieur**, sa face au ras du trou ; ses pattes
-  sortent au bout du tube (Y = 6), loin des borniers (Y ≥ 15,6).
-- Câblage (`CapteurS3.md` § 1.1 d) : **D2** → photorésistance → **D3** → 10 kΩ → **GND**, en fils courts (non prévu sur le
-  PCB V 1.0).
+- **Trou Ø 5,2** (photorésistance GL5528, Ø 5) dans la paroi droite à **Y = 42,5 mm** (milieu du bornier J6),
+  **Z = 10 mm** (hauteur des vis de J6).
+- **Tube** Ø 8 (intérieur 5,2) de 6 mm de long, collé à la paroi à l'intérieur (X = 58 à 64), posé sur une **nervure**
+  de 3 mm jusqu'au fond (impression sans support), à côté du bossage droit du support de piles (X ≤ 57,5). La
+  photorésistance s'y enfonce **par l'intérieur**, sa face au ras du trou.
+- Ses **pattes vont directement dans J6** : ≈ 10 mm entre le bout du tube et l'entrée du bornier (X ≈ 47,6), soit
+  ≈ 21 mm de patte en tout depuis la tête (une GL5528 en a d'habitude 25 à 30 ; sinon, rallonger par deux fils soudés).
+  Écarter les pattes au pas du bornier (5 mm). Pas de sens.
+- Câblage (`CapteurS3.md` § 1.1 d) : **D2** → J6 patte 2 → photorésistance → J6 patte 1 → **D3** → R6 10 kΩ → **GND**,
+  tout sur la carte (J6 et R6 ajoutés le 2026-11-28).
 
 ### 3.3 Interrupteur MTS-102 (paroi basse)
 
@@ -109,8 +114,8 @@ intérieur de la boîte (négatif dans le socle).
 - Support 62 × 57,2 × 16,5 **vissé sous le fond** de la boîte, piles vers le bas (vers la trappe), de X = 1 à 63 et de
   Y = 14 à 71,2.
 - 2 vis **M3 × 5** à tête plate, mises **depuis l'intérieur du support**, à travers le fond, dans 2 **bossages** Ø 7 × 2
-  côté carte (X = 10 et 54, Y = 42,6) : 4 mm de PETG pour la vis. Le bossage de gauche est sous la carte, juste sous les
-  soudures de C7 (filtre du flotteur, s'il est monté) : 2 mm de jeu jusqu'au dessous de la carte.
+  côté carte (X = 10 et 54, Y = 42,6) : 4 mm de PETG pour la vis. Le bossage de gauche est sous la carte, sous
+  l'emplacement de C7 (filtre du flotteur, non monté sur ThCave) : 2 mm de jeu jusqu'au dessous de la carte.
 - Ses fils sortent du grand côté bas, à 6 mm du coin droit, et montent par le **trou de 8 × 8 mm du fond**
   (X = 52 à 60, Y = 3 à 11) jusqu'au bornier J3.
 
@@ -142,7 +147,7 @@ intérieur de la boîte (négatif dans le socle).
 5. Coller l'antenne Wi-Fi contre la paroi haute, l'antenne LoRa contre la paroi gauche ; brancher leurs câbles.
 6. Visser le DHT20 sur la paroi haute (vis M3 + écrou), passer son câble par le trou, brancher J1, reboucher le trou.
 7. Enfoncer la photorésistance dans le tube par l'intérieur (face au ras du trou, une goutte de colle si elle a du jeu),
-   souder ses fils et la 10 kΩ (D2, D3, GND).
+   écarter ses pattes à 5 mm et les serrer dans J6.
 8. Visser le socle sous la boîte (4 vis M3 × 25), coller les patins.
 9. **Interrupteur sur ARRÊT**, fermer le couvercle (4 vis M3 × 8).
 10. Piles : retourner le boîtier (sur un côté), pousser la trappe vers la gauche, mettre les 4 piles, refermer jusqu'au
@@ -152,9 +157,9 @@ intérieur de la boîte (négatif dans le socle).
 
 - Hauteur réelle du dessus du Wio sur la carte montée (25 mm prévus ; le couvercle est à 27,4 mm au-dessus de la carte).
 - Diamètre réel de la photorésistance (trou et tube de 5,2 mm prévus pour une GL5528 de 5 mm).
-- Lumière de la cave vue par le trou : orienter le boîtier (paroi basse vers la lampe), régler les seuils `jn_sbas` /
+- Longueur des pattes de la photorésistance (≈ 21 mm nécessaires jusqu'à J6) ; hauteur réelle des vis de J6 (Z = 10
+  prévu pour le trou).
+- Lumière de la cave vue par le trou : orienter le boîtier (paroi droite vers la lampe), régler les seuils `jn_sbas` /
   `jn_shaut` après la pose.
-- Sous la carte, au-dessus du bossage gauche (X = 10, Y = 42,6, soit PCB ≈ 38 ; 37) : soudures de C7 (PCB 35,2 ; 39,2),
-  s'il est monté, coupées à moins de 2 mm sous la carte.
 - Têtes des vis du support de piles : assez plates pour ne pas gêner les piles.
 - Longueur des vis du socle (M3 × 25 prévues).

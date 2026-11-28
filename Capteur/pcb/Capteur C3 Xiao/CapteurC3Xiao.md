@@ -312,21 +312,24 @@ La photorésistance est **au bout de deux fils courts, sur le bornier J6** (bord
 
 ## 3. Composants à monter selon la variante
 
-| Repère | Rôle | Chaudière | Cuve |
-|---|---|---|---|
-| A1 | XIAO ESP32-C3 | ✔ | ✔ |
-| C1, C2 | découplage du 3V3 | ✔ | ✔ |
-| TP1–TP4 | points de test 3V3, GND, SDA, SCL | ✔ | ✔ |
-| J1 | prise DHT20 | ✔ | ✔ |
-| J2 | prise TCS34725 | ✔ | — |
-| R1, D1 | LED témoin « CHAUDIERE » | ✔ | — |
-| J3, D2, J4 | entrée des piles, protection, interrupteur | — | ✔ |
-| C3, U1, C4, C5 | régulateur 3,3 V | — | ✔ |
-| R2, R3, C6 | mesure de la tension des piles | — | ✔ |
-| J5, R4, R5, C7 | flotteur | — | ✔ |
-| J6, R6 (+ R5, C7) | détecteur jour / nuit (option, à la place du flotteur) | — | option |
+Trois configurations : **Capteur DHT20** (piles, température / humidité seule), **Chaudière** (USB) et **Cuve**
+(piles, avec flotteur). Liste d'achat et récapitulatif par configuration : `Composants.md`.
 
-Variante cuve sans flotteur : ne pas monter J5, R4, R5, C7 (désactiver `FLOTTEUR_VERTICAL`).
+| Repère | Rôle | DHT20 | Chaudière | Cuve |
+|---|---|---|---|---|
+| A1 | XIAO ESP32-C3 | ✔ | ✔ | ✔ |
+| C1, C2 | découplage du 3V3 | ✔ | ✔ | ✔ |
+| TP1–TP4 | points de test 3V3, GND, SDA, SCL | ✔ | ✔ | ✔ |
+| J1 | prise DHT20 | ✔ | ✔ | ✔ |
+| J2 | prise TCS34725 | — | ✔ | — |
+| R1, D1 | LED témoin « CHAUDIERE » | — | ✔ | — |
+| J3, D2, J4 | entrée des piles, protection, interrupteur | ✔ | — | ✔ |
+| C3, U1, C4, C5 | régulateur 3,3 V | ✔ | — | ✔ |
+| R2, R3, C6 | mesure de la tension des piles | ✔ | — | ✔ |
+| J5, R4, R5, C7 | flotteur | — | — | ✔ |
+| J6, R6 (+ R5, C7) | détecteur jour / nuit (option, à la place du flotteur) | option | — | — |
+
+Capteur DHT20 : désactiver `FLOTTEUR_VERTICAL`.
 
 Option jour / nuit (sur piles, à la place du flotteur) : monter J6, R6, R5, C7 ; **ne pas monter J5 ni R4** (§ 1.3 d).
 

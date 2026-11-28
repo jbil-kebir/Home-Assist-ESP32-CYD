@@ -3,6 +3,9 @@
 Version du 2026-10-24. **État : premier tracé, d'après la carte routée (`../../pcb/Capteur chaudiere Sdb/CapteurChaudiereSdb.md`
 § 7) ; pas encore imprimé.**
 
+> **2026-11-28 — REMPLACÉ** : ThSdb va sur la carte **Capteur C3 Xiao** (46 × 65) ; son boîtier est
+> `../Capteur C3 Xiao Chaudiere-USB/` (mêmes principes, agrandi). Celui-ci ne sert plus qu'à l'ancienne carte 46 × 41.
+
 > **2026-11-14 — XIAO ESP32-C3 à la place du XIAO S3 + Wio** (même carte) : il n'y a plus de module LoRa ni d'antenne
 > LoRa ; seule l'antenne Wi-Fi du XIAO C3 reste, contre la paroi haute. Le boîtier, tracé pour le XIAO S3 + Wio, convient
 > tel quel (le XIAO C3 seul est moins haut ; la prise USB-C est à la même hauteur) ; l'appui de l'antenne LoRa (paroi

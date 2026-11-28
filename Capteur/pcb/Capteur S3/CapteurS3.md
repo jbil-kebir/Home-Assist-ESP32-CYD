@@ -1,8 +1,10 @@
 # Capteur S3 — Circuit imprimé
 
-Version du 2026-10-19 (carte V 1.0 dessinée) ; option détecteur jour / nuit ajoutée le 2026-10-28 (§ 1.1 d).
+Version du 2026-10-19 (carte V 1.0 dessinée) ; option détecteur jour / nuit ajoutée le 2026-10-28 (§ 1.1 d) ;
+**révision avant la première commande le 2026-11-28** : prise J6 + résistance R6 pour le détecteur jour / nuit (ThCave),
+R2 = 220 kΩ, sérigraphie « V 1.0 - Novembre 2026 ».
 **État : schéma, placement, routage, plans de masse, gouttes et sérigraphie FAITS dans EasyEDA Pro ; contrôle des règles
-(DRC) = 0 erreur ; schéma et PCB identiques. Prêt pour l'export et la commande** (détail au § 8).
+(DRC) = 0 erreur ; schéma et PCB identiques (27 composants). Prêt pour l'export et la commande** (détail au § 8).
 
 Carte commune à plusieurs capteurs à base de **XIAO ESP32-S3** (avec ou sans Wio-SX1262). Elle reprend la carte
 « Capteur chaudière Sdb » (`pcb/Capteur chaudiere Sdb/`), qui sera supprimée à terme, et lui ajoute une alimentation
@@ -13,12 +15,13 @@ PCB, routage, bibliothèque personnelle).
 
 ## 1. Rôle de la carte et code
 
-Deux variantes sur le même circuit imprimé (on ne monte que les composants utiles, § 3) :
+Trois variantes sur le même circuit imprimé (on ne monte que les composants utiles, § 3) :
 
 | Variante | Mesures | Alimentation |
 |---|---|---|
 | **Chaudière** | température / humidité (DHT20) + voyant de la chaudière (TCS34725) + LED témoin | prise USB-C du XIAO |
-| **Cuve** | température / humidité (DHT20) + niveau haut d'une cuve (flotteur) + tension des piles | 4 piles AA → régulateur MCP1700 |
+| **Cuve** (ThRemise) | température / humidité (DHT20) + niveau haut d'une cuve (flotteur) + tension des piles | 4 piles AA → régulateur MCP1700 |
+| **Cave** (ThCave) | température / humidité (DHT20) + jour / nuit (photorésistance sur J6) + tension des piles | 4 piles AA → régulateur MCP1700 |
 
 Remontée par **Wi-Fi / MQTT** ; LoRa (Wio-SX1262) activable (`_LORA_P2P_MODE_`). La carte est dimensionnée pour un
 **fonctionnement continu** : certains capteurs utiliseront le deep sleep, d'autres non.
@@ -34,8 +37,8 @@ Code : `D:\Developpement\Pilotage_Maison\Capteur`, env PlatformIO `esp32s3`, con
 | LED témoin chaudière | 44 | D7 | `LED_CAPTEUR_RGB_PIN` | chaudière |
 | Interruption TCS34725 | 43 | D6 | `CAPTEUR_RGB_TCS34725_INTERRUPT` | non câblée |
 | SPI du Wio-SX1262 | 7, 8, 9 | D8, D9, D10 | `LORA_*_PIN` | laissées libres |
-| Jour / nuit : alimentation du pont | 3 | D2 | `JOUR_NUIT_ALIM_PIN` (`CAPTEUR_JOUR_NUIT`) | option, **en fils** (§ 1.1 d) |
-| Jour / nuit : mesure (ADC1) | 4 | D3 | `JOUR_NUIT_PIN` (`CAPTEUR_JOUR_NUIT`) | option, **en fils** (§ 1.1 d) |
+| Jour / nuit : alimentation du pont (`JN_ALIM`) | 3 | D2 | `JOUR_NUIT_ALIM_PIN` (`CAPTEUR_JOUR_NUIT`) | cave (J6 patte 2, § 1.1 d) |
+| Jour / nuit : mesure (ADC1, `JN_MES`) | 4 | D3 | `JOUR_NUIT_PIN` (`CAPTEUR_JOUR_NUIT`) | cave (J6 patte 1 + R6, § 1.1 d) |
 
 Les broches du flotteur, de la mesure, de l'I2C et de la LED sont aussi réglables par la page Web (NVS). Celles du
 détecteur jour / nuit ne le sont pas (constantes de `global.h` seulement).
@@ -81,7 +84,7 @@ Schéma de principe des ajouts (le reste est celui de la carte chaudière) :
 
 ### 1.1 Schémas de câblage par variante
 
-Un dessin complet par variante, d'après le schéma EasyEDA (`Capteur_S3_Projet_2026-10-19.epro2`). Le XIAO est vu de dessus, USB-C en haut ;
+Un dessin complet par variante, d'après le schéma EasyEDA (`Capteur_S3_Projet_2026-11-28.epro2`). Le XIAO est vu de dessus, USB-C en haut ;
 1 à 14 = numéros de ses pattes.
 
 Conventions : `+` = connexion ; un trait qui en coupe un autre sans `+` n'y est pas relié ; toutes les masses `GND`
@@ -248,7 +251,7 @@ Pattes libres : D0, D1, D2, D3, D6 ; D8, D9, D10 réservées au Wio-SX1262 ; 5V 
 
 Points de test TP1 à TP4 (3V3, GND, SDA, SCL) non dessinés.
 
-#### d) Option : détecteur jour / nuit (ajout aux variantes a ou b)
+#### d) Cave : détecteur jour / nuit (J6 + R6, ajout à la variante a)
 
 Photorésistance + résistance fixe de 10 kΩ, **sans transistor** : la patte D2 alimente le pont pendant la mesure
 seulement (5 ms), puis le coupe ; en deep sleep elle est en haute impédance, le pont ne consomme rien. Code : classe
@@ -260,19 +263,21 @@ seulement (5 ms), puis le coupe ; en deep sleep elle est en haute impédance, le
                        D0  1 | o           o | 14  5V
                        D1  2 | o           o | 13  GND ---------+
    +------------------ D2  3 | o           o | 12  3V3          |
-   |               +-- D3  4 | o           o | 11  D10          |
-   |               |         ...                                |
+   |   JN_ALIM     +-- D3  4 | o           o | 11  D10          |
+   |               |  JN_MES ...                                |
    |               |                                            |
- photorésistance   |                                            |
-   |               |                                            |
-   +---------------+---- 10 kΩ ---------------------------------+
-                                                               GND
+ J6 2         J6 1 +---- R6 10 kΩ ------------------------------+
+   |               |                                           GND
+   +-- photorésistance (fils, hors carte) --+
 ```
 
-- **D2** (GPIO3) → photorésistance → **D3** (GPIO4, entrée ADC1) → 10 kΩ → **GND**. Plus il y a de lumière, plus la
-  tension sur D3 monte.
-- **Rien n'est prévu sur le PCB V 1.0** : D2 et D3 n'y sont reliées à rien → fils soudés directement sur les pattes du
-  XIAO (ou sur ses barrettes).
+- **D2** (GPIO3, `JN_ALIM`) → J6 patte 2 → photorésistance → J6 patte 1 → **D3** (GPIO4, entrée ADC1, `JN_MES`) →
+  R6 10 kΩ → **GND**. Plus il y a de lumière, plus la tension sur D3 monte.
+- **J6** : bornier XY301V 2P au bord gauche de la carte (sous J1), entrée des fils vers l'extérieur. La photorésistance
+  n'a pas de sens : ses deux fils vont indifféremment sur les deux bornes. Patte 1 = mesure, patte 2 = alimentation
+  (ordre inverse de la carte C3 Xiao, choisi pour le routage).
+- **R6** : 10 kΩ, couchée sous le texte « Capteur S3 ». Ne monter J6 et R6 que pour la cave (variante cuve : les laisser
+  vides, D2 / D3 restent libres).
 - Résistance fixe : de l'ordre de la résistance de la photorésistance à l'éclairage de bascule (10 kΩ pour une GL5528).
 - Pas de DS18B20 en même temps (avec `CAPTEUR_DS18B20`, la mesure des piles passe sur GPIO3 : `#error` à la compilation).
 - Valeur remontée : éclairement en % de 3,3 V (0 à 100) ; état JOUR / NUIT décidé par une fenêtre d'hystérésis
@@ -293,22 +298,23 @@ seulement (5 ms), puis le coupe ; en deep sleep elle est en haute impédance, le
 | Variantes | décrites **dans ce dossier seulement** (rien sur la sérigraphie) |
 | Boîtier | impression 3D, non étanche |
 | Composants | tout en traversant ; borniers à vis XY301V pour les piles et le flotteur, JST-XH pour l'interrupteur et les modules |
-| Détecteur jour / nuit (option, 2026-10-28) | photorésistance + 10 kΩ alimentés par D2 (coupés hors mesure, pas de transistor), mesure sur D3 ; hors PCB V 1.0 : câblé en fils |
+| Détecteur jour / nuit (cave, 2026-10-28) | photorésistance + 10 kΩ alimentés par D2 (coupés hors mesure, pas de transistor), mesure sur D3 ; sur la carte depuis le 2026-11-28 : bornier J6 + R6 |
 
 ## 3. Composants à monter selon la variante
 
-| Repère | Rôle | Chaudière | Cuve |
-|---|---|---|---|
-| A1 | XIAO ESP32-S3 (+ Wio-SX1262) | ✔ | ✔ |
-| C1, C2 | découplage du 3V3 | ✔ | ✔ |
-| TP1–TP4 | points de test 3V3, GND, SDA, SCL | ✔ | ✔ |
-| J1 | prise DHT20 | ✔ | ✔ |
-| J2 | prise TCS34725 | ✔ | — |
-| R1, D1 | LED témoin « CHAUDIERE » | ✔ | — |
-| J3, D2, J4 | entrée des piles, protection, interrupteur | — | ✔ |
-| C3, U1, C4, C5 | régulateur 3,3 V | — | ✔ |
-| R2, R3, C6 | mesure de la tension des piles | — | ✔ |
-| J5, R4, R5, C7 | flotteur | — | ✔ |
+| Repère | Rôle | Chaudière | Cuve | Cave |
+|---|---|---|---|---|
+| A1 | XIAO ESP32-S3 (+ Wio-SX1262) | ✔ | ✔ | ✔ |
+| C1, C2 | découplage du 3V3 | ✔ | ✔ | ✔ |
+| TP1–TP4 | points de test 3V3, GND, SDA, SCL | ✔ | ✔ | ✔ |
+| J1 | prise DHT20 | ✔ | ✔ | ✔ |
+| J2 | prise TCS34725 | ✔ | — | — |
+| R1, D1 | LED témoin « CHAUDIERE » | ✔ | — | — |
+| J3, D2, J4 | entrée des piles, protection, interrupteur | — | ✔ | ✔ |
+| C3, U1, C4, C5 | régulateur 3,3 V | — | ✔ | ✔ |
+| R2, R3, C6 | mesure de la tension des piles | — | ✔ | ✔ |
+| J5, R4, R5, C7 | flotteur | — | ✔ | — |
+| J6, R6 | détecteur jour / nuit (photorésistance) | — | — | ✔ |
 
 Variante cuve sans flotteur : ne pas monter J5, R4, R5, C7 (désactiver `FLOTTEUR_VERTICAL`).
 
@@ -342,7 +348,7 @@ l'alimentation par piles suppose donc le deep sleep (réveil toutes les quelques
 
 | Repère | Composant | Pattes → réseau |
 |---|---|---|
-| A1 | XIAO ESP32-S3 + Wio-SX1262 (fiche perso) | D0 → `FLOT` ; D1 → `VMES` ; D4 → `SDA` ; D5 → `SCL` ; D7 → `LED_CHAUD` ; 3V3 → `3V3` ; GND → `GND` ; 5V, D2, D3, D6, D8–D10 non connectées |
+| A1 | XIAO ESP32-S3 + Wio-SX1262 (fiche perso) | D0 → `FLOT` ; D1 → `VMES` ; D2 → `JN_ALIM` ; D3 → `JN_MES` ; D4 → `SDA` ; D5 → `SCL` ; D7 → `LED_CHAUD` ; 3V3 → `3V3` ; GND → `GND` ; 5V, D6, D8–D10 non connectées |
 | C1 | céramique 100 nF | `3V3` → `GND` |
 | C2 | électrolytique 10 µF 16 V | + → `3V3` |
 | R1 | 100 Ω | `LED_CHAUD` → `LED_CHAUD_R` |
@@ -359,6 +365,8 @@ l'alimentation par piles suppose donc le deep sleep (réveil toutes les quelques
 | R4 | 10 kΩ, rappel | `3V3` → `FLOT_EXT` |
 | R5 | 1 kΩ, filtre | `FLOT_EXT` → `FLOT` |
 | C7 | céramique 100 nF, filtre | `FLOT` → `GND` |
+| J6 | bornier XY301V 2P « vers photorésistance (jour / nuit) » | 1 `JN_MES`, 2 `JN_ALIM` |
+| R6 | 10 kΩ, pont de la photorésistance | `JN_MES` → `GND` |
 
 ### 5.3 Page ALIMENTATION (nouvelle)
 
@@ -371,11 +379,11 @@ l'alimentation par piles suppose donc le deep sleep (réveil toutes les quelques
 | U1 | MCP1700-3302E (TO-92) | 1 GND → `GND` ; 2 IN → `VSW` ; 3 OUT → `3V3` |
 | C4 | céramique 1 µF 50 V (obligatoire pour la stabilité du MCP1700) | `3V3` → `GND` |
 | C5 | électrolytique 470 µF 10 V (réserve pour les pointes Wi-Fi) | + → `3V3` |
-| R2 | 220 kΩ | `VSW` → `VMES` |
+| R2 | 220 kΩ (PCF14JT220K) | `VSW` → `VMES` |
 | R3 | 100 kΩ | `VMES` → `GND` |
 | C6 | céramique 100 nF | `VMES` → `GND` |
 
-Bilan : 25 composants, 12 réseaux ; netlist du schéma = PCB (57 liaisons).
+Bilan : 27 composants, 14 réseaux (avec `JN_ALIM` et `JN_MES`) ; netlist du schéma = PCB (vérifié le 2026-11-28).
 
 ## 6. Dimensionnement
 
@@ -400,7 +408,8 @@ Bilan : 25 composants, 12 réseaux ; netlist du schéma = PCB (57 liaisons).
 - **Carte 46 × 65 mm**, 4 trous M3 à 3,5 mm des coins.
 - **Bord haut** : J3 (piles), J4 (interrupteur), J5 (flotteur), entrée des fils vers le bord → passages de fils dans la
   paroi de ce côté ; interrupteur en paroi.
-- **Bord droit** : USB-C du XIAO et LED D1 (variante chaudière) ; **bord gauche** : J1 (DHT20) ; **bord bas** : J2 (TCS34725).
+- **Bord droit** : USB-C du XIAO et LED D1 (variante chaudière) ; **bord gauche** : J1 (DHT20) et, dessous, J6
+  (photorésistance, cave), entrée des fils vers la gauche ; **bord bas** : J2 (TCS34725).
 - **Hauteur** : XIAO + Wio sur barrettes femelles → hauteur intérieure ≥ 25 mm (comme la carte chaudière).
 
 ## 8. Circuit imprimé réalisé (EasyEDA Pro)
@@ -409,16 +418,19 @@ Bilan : 25 composants, 12 réseaux ; netlist du schéma = PCB (57 liaisons).
 
 | Élément | Valeur |
 |---|---|
-| Projet | cloud « Capteur S3 » (copie par import de `CapteurChaudiereSdb.epro2`) ; sauvegarde locale : `pcb/Capteur S3/Capteur_S3_Projet_2026-10-19.epro2` |
+| Projet | cloud « Capteur S3 » (copie par import de `CapteurChaudiereSdb.epro2`) ; sauvegarde locale : `pcb/Capteur S3/Capteur_S3_Projet_2026-11-28.epro2` (versions d'octobre dans `Archives/`, hors dépôt) |
 | Schéma | « Capteur S3 », 3 pages : Carte, Périphériques, Alimentation |
 | Règles | « THT soudure main JLCPCB » (modèle par défaut) |
 | Classes | ALIM_3V3 (`3V3`, `GND`) 0,6 mm ; `VPIL+`, `VPIL`, `VSW` 0,6 mm ; signaux 0,4 mm |
+| Copie non routée | « PCB1 placement V1.0 non route » (2026-11-28, après l'ajout de J6 / R6) : composants placés, sans pistes, vias ni plans ; ne plus la modifier, exporter depuis PCB1 |
 
 ### 8.2 Carte et placement
 
 - **46 × 65 mm**, 2 couches ; la partie basse (46 × 41) est la carte chaudière, inchangée.
 - Bande haute, de haut en bas : J3 / J4 (tourné de 180°) / J5 au bord ; D2, C3, U1, C4, C5 (dans l'ordre du courant) ;
   R2, R3, C6 (pont) ; R4 et R5 debout (rotation 90°) et C7 à droite, près des broches D0 / D1 du XIAO.
+- Ajout du 2026-11-28 : J6 au bord gauche sous J1 (rotation 90°, entrée des fils vers la gauche) ; R6 couchée entre
+  J6 et le XIAO, sous les pistes `JN_ALIM` / `JN_MES`.
 - Contrôle d'encombrement : aucun chevauchement, rien à moins de 0,3 mm du bord.
 - Couronnes ≥ 0,40 mm partout ; C4 (empreinte LCSC Murata P5,0, couronne 0,35 mm) agrandi à 1,8 mm → 0,45 mm.
 - 3D vérifiée : J3 / J4 / J5 entrée des fils vers le haut ; U1, C6, C7 abaissés de 1,3 mm (comme C1).
@@ -429,16 +441,18 @@ Bilan : 25 composants, 12 réseaux ; netlist du schéma = PCB (57 liaisons).
 |---|---|
 | Réseaux routés | 11, aucune liaison ouverte (tout refait, l'ancien routage de la carte chaudière a été effacé) |
 | Largeurs | alimentation 0,6 mm, signaux 0,4 mm ; aucun via sur les signaux |
-| Masse | plans `GND` sur les 2 faces (trait 0,254 mm), rayons thermiques, 39 vias de couture |
-| Gouttes | posées, plans recoulés |
-| Contrôle des règles | **0 erreur** ; schéma et PCB identiques |
+| Masse | plans `GND` sur les 2 faces (trait 0,254 mm), rayons thermiques, 35 vias de couture (4 retirés pour J6 / R6) |
+| J6 / R6 (2026-11-28) | tracés à la main, face dessus, 0,4 mm : `JN_MES` (J6 1 → D3) et `JN_ALIM` (J6 2 → D2) ; R6 reliée à `JN_MES` par un via (0,8 / 0,4 mm) et une courte piste face dessous |
+| Gouttes | posées, plans recoulés (de nouveau le 2026-11-28) |
+| Contrôle des règles | **0 erreur** ; schéma et PCB identiques (2026-11-28) |
 
 Incident : juste après le routage automatique, EasyEDA s'est figé (66 %) au moment où les plans de masse étaient
 recréés ; après redémarrage, les plans ont été recréés **une face à la fois** puis recoulés par Rebuild All sans problème.
 
 ### 8.4 Sérigraphie (face dessus, sans accents)
 
-- Titre : « Capteur S3 » et « V 1.0 - Octobre 2026 ».
+- Titre : « Capteur S3 » et « V 1.0 - Novembre 2026 » (mois de la première commande ; textes déplacés le 2026-11-28
+  pour J6, avec « USB : INTER sur ARRET » et « XIAO ESP32-S3 + Wio », ce dernier entre les rangées de pattes du XIAO).
 - Prises : « + PILES - » (J3), « INTER » (J4), « FLOTTEUR » et « FERME = PLEIN » (J5), « USB : INTER sur ARRET ».
 - Reprises de la carte chaudière : « DHT20 » + broches (J1), « TCS34725 » + broches (J2), points de test, « XIAO
   ESP32-S3 + Wio », « CHAUDIERE » (vertical, contre la LED D1) ; « MCP1700 » sous U1.
@@ -450,16 +464,18 @@ recréés ; après redémarrage, les plans ont été recréés **une face à la 
 |---|---|---|
 | **MCP1700-3302E TO-92 pas 2,54 (THT)** | U1 | **créée** (dossier Alimentation) : symbole LCSC C511277, empreinte commune avec le 2N2222A TO-92 pas 2,54 (pastilles 1,8 mm, trou 0,8 mm, pastille 1 carrée) |
 | XIAO ESP32-S3 + Wio-SX1262 (THT) | A1 | reprise de la carte chaudière |
-| Bornier XY301V 2P pas 5,0 agrandi (THT) | J3, J5 | reprise de NoeudChauffageSdb |
+| Bornier XY301V 2P pas 5,0 agrandi (THT) | J3, J5, J6 | reprise de NoeudChauffageSdb |
 | JST-XH 2P / 4P / 5P (THT) | J4 / J1 / J2 | reprises |
-| Résistance 1/4 W (THT) | R1–R5 | reprise |
+| Résistance 1/4 W (THT) | R1–R6 | reprise |
 | Condensateur électrolytique D5 pas 2,0 / D6,3 pas 2,5 (THT) | C2, C3 / C5 | reprises |
 | LED 5 mm (THT), Point de test (THT) | D1, TP1–TP4 | reprises |
 
 ### 8.6 Reste à faire
 
-- [x] Export `.epro2`, vues 2D / 3D / PCB et PDF dans `pcb/Capteur S3/`.
-- [ ] Commit (procédure NAS de Pilotage_Maison, sans `global.h`).
+- [x] Export `.epro2`, vues 2D / 3D / PCB et PDF dans `pcb/Capteur S3/` (version d'octobre).
+- [x] Exports après la révision du 2026-11-28 : `Capteur_S3_Projet`, `_Schemas` (PDF), `_PCB`, `_2D`, `_3D`, `_Placement non route` (2026-11-28).
+- [x] Gerber et BOM : `Capteur_S3_Gerber_2026-11-28.zip` (36 vias, 4 trous de fixation), `BOM_Capteur S3.xlsx` (R2 220 kΩ, J6, R6) — exportés le 2026-11-28.
+- [ ] Commit (procédure NAS de Pilotage_Maison).
 - [ ] Commande JLCPCB.
 - [x] Code : calibre par défaut de la mesure des piles à 3,2 (pont 220 k / 100 k).
 - [x] Code : sens de lecture du flotteur vérifié sur ThRemise (2026-10-30, montage d'essai, flotteur direct sur D0) :
@@ -467,8 +483,8 @@ recréés ; après redémarrage, les plans ont été recréés **une face à la 
   À revérifier sur la carte (R4 10 k) avant de changer quoi que ce soit.
 - [ ] Essais : redémarrages en Wi-Fi continu sur piles (C5), tension des piles neuves sur `VSW` (< 6,0 V ?).
 - [ ] Boîtier imprimé : support 4 AA, interrupteur en paroi, passages de fils au bord haut.
-- [ ] Détecteur jour / nuit : câblé en fils sur D2 / D3 (§ 1.1 d) ; connecteur et passage de la photorésistance dans le
-  boîtier à prévoir si une V 1.1 est dessinée (à décider).
+- [x] Détecteur jour / nuit : J6 + R6 sur la carte (2026-11-28, § 1.1 d).
+- [ ] Boîtier de la cave : passage des fils de la photorésistance vers J6 (bord gauche).
 
 ## 9. Pièces LCSC (références EasyEDA)
 
@@ -480,6 +496,6 @@ recréés ; après redémarrage, les plans ont été recréés **une face à la 
 | UVR1A471MED1TA (Nichicon 470 µF 10 V) | C5 | 5aa2be9fd5104c6e96b941a0c64720c2 |
 | UVR1C100MDD (10 µF 16 V) | C2, C3 | 2f6c34bd2b064833b9ae0fcaed4dffac |
 | C320C104K5R5TA (100 nF) | C1, C6, C7 | ae110dce71644cc0a180ce765b3811e3 |
-| PCF14JT200K / 100K / 10K0 / 1K00 / 100R | R2 / R3 / R4 / R5 / R1 | b1f6db014fd841c193087e0bcc1e9c06 / cde41618505a435a9fbbc1f8cb9667c6 / f1eeb5691bc045a98708b6c70ada50f4 / dbfa2912556b4333a0a07dbcdaf2f715 / d10cc727db6343edb06ca77e0d1646f5 |
+| PCF14JT220K / 100K / 10K0 / 1K00 / 100R | R2 / R3 / R4, R6 / R5 / R1 (part_uuid de R2 : celle de l'ancienne 200K, valeur corrigée sur le composant) | b1f6db014fd841c193087e0bcc1e9c06 / cde41618505a435a9fbbc1f8cb9667c6 / f1eeb5691bc045a98708b6c70ada50f4 / dbfa2912556b4333a0a07dbcdaf2f715 / d10cc727db6343edb06ca77e0d1646f5 |
 | XL-502UBC (LED bleue) | D1 | c3ab3a2f55bc4832809069ffaafbb617 |
 | B4B-XH-A / B5B-XH-A | J1 / J2 | 7f13b11856f1454da74101a2bff96f83 / ab07958d1c8d468b9d479b7a885c6d02 |

@@ -133,7 +133,8 @@ intérieur de la boîte (négatif dans le socle).
 
 ## 5. À vérifier avant impression
 
-- Hauteur réelle du XIAO C3 sur la carte montée (dessus à 18,6 mm prévu ; couvercle à 21,4 mm au-dessus de la carte).
+- Hauteur du XIAO C3 : FAIT le 2026-11-28, point le plus haut (dessus de la prise USB-C) mesuré à 15,5 mm au-dessus
+  de la carte ; couvercle à 21,4 mm → 5,9 mm de marge, rien à changer.
 - Sous la carte, à l'endroit du bossage gauche (X = 10, Y = 42,6, soit PCB ≈ 38 ; 37) : aucune soudure qui descende de
   plus de 0,5 mm (C7, R4, R5 ne sont pas montés dans cette variante).
 - Têtes des vis du support de piles : assez plates pour ne pas gêner les piles.
