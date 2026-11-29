@@ -291,14 +291,6 @@ template:
             {%- set suite = (trigger.payload.split(' ') + [''])[1] | upper == 'CONFIGSUITE' -%}
             {%- set m = trigger.payload.split(' ERREUR')[0] | regex_findall(' bat_alerte:(\d+)') -%}
             {{ m[0] | int if m else (this.attributes.get('bat_alerte') if suite else none) }}
-          mfv_force: >-
-            {%- set suite = (trigger.payload.split(' ') + [''])[1] | upper == 'CONFIGSUITE' -%}
-            {%- set m = trigger.payload.split(' ERREUR')[0] | regex_findall(' mfv_force:(\d+)') -%}
-            {{ m[0] | int if m else (this.attributes.get('mfv_force') if suite else none) }}
-          mfv_alerte: >-
-            {%- set suite = (trigger.payload.split(' ') + [''])[1] | upper == 'CONFIGSUITE' -%}
-            {%- set m = trigger.payload.split(' ERREUR')[0] | regex_findall(' mfv_alerte:(\d+)') -%}
-            {{ m[0] | int if m else (this.attributes.get('mfv_alerte') if suite else none) }}
           erreur: >-
             {%- set suite = (trigger.payload.split(' ') + [''])[1] | upper == 'CONFIGSUITE' -%}
             {%- set p = trigger.payload.split(' ERREUR ') -%}
@@ -339,10 +331,6 @@ template:
         topic: "home/thermometre/state"
         value_template: "{{ value.split(' ')[0] | upper }}"
         payload: "BATNOMADE"
-      - trigger: mqtt
-        topic: "home/thermometre/state"
-        value_template: "{{ value.split(' ')[0] | upper }}"
-        payload: "FLOTTEURNOMADE"
       - trigger: mqtt
         topic: "home/confthnomade/state"
     binary_sensor:
@@ -1392,22 +1380,6 @@ template:
         attributes:
           le: "{{ trigger.payload.split(' ')[1:3] | join(' ') }}"
 
-  # ---------- FlotteurNomade : en retard (délai d'alerte dépassé) ----------
-  - trigger:
-      - trigger: mqtt
-        topic: "home/alerte/+"
-    conditions:
-      - condition: template
-        value_template: "{{ trigger.topic.split('/')[-1] | lower == 'flotteurnomade' }}"
-    binary_sensor:
-      - name: "FlotteurNomade En retard"
-        unique_id: flotteurnomade_en_retard
-        device_class: problem
-        icon: mdi:clock-alert-outline
-        state: "{{ trigger.payload.split(' ')[0] | upper == 'RETARD' }}"
-        attributes:
-          le: "{{ trigger.payload.split(' ')[1:3] | join(' ') }}"
-
   # ---------- ThCave : en retard (délai d'alerte dépassé) ----------
   - trigger:
       - trigger: mqtt
@@ -1739,6 +1711,18 @@ template:
         attributes:
           message: "{{ trigger.payload | regex_replace(' \\d{1,3}(\\.\\d{1,3}){3}$', '') }}"
 
+  # ---------- ThNomade : mode maintenance (état publié par le nœud) ----------
+  - trigger:
+      - trigger: mqtt
+        topic: "home/confthnomade/maintenance/etat"
+    sensor:
+      - name: "ThNomade Maintenance"
+        unique_id: thnomade_maintenance
+        icon: mdi:wrench
+        state: "{{ trigger.payload.split(' ')[0] | upper | replace(',', '') }}"
+        attributes:
+          message: "{{ trigger.payload | regex_replace(' \\d{1,3}(\\.\\d{1,3}){3}$', '') }}"
+
   # ---------- ThCave : mode maintenance (état publié par le nœud) ----------
   - trigger:
       - trigger: mqtt
@@ -1998,6 +1982,10 @@ input_boolean:
     name: "ThRemise Maintenance"
     icon: mdi:wrench
 
+  thnomade_maintenance:
+    name: "ThNomade Maintenance"
+    icon: mdi:wrench
+
   thcave_maintenance:
     name: "ThCave Maintenance"
     icon: mdi:wrench
@@ -2180,22 +2168,6 @@ input_number:
     icon: mdi:timer-refresh-outline
   thnomade_bat_alerte:
     name: "ThNomade Délai d'alerte batterie"
-    min: 0
-    max: 10080
-    step: 1
-    mode: box
-    unit_of_measurement: "min"
-    icon: mdi:clock-alert-outline
-  thnomade_mfv_force:
-    name: "ThNomade Forçage flotteur"
-    min: 60
-    max: 86400
-    step: 1
-    mode: box
-    unit_of_measurement: "s"
-    icon: mdi:timer-refresh-outline
-  thnomade_mfv_alerte:
-    name: "ThNomade Délai d'alerte flotteur"
     min: 0
     max: 10080
     step: 1
@@ -2898,7 +2870,6 @@ automation:
           - binary_sensor.flotteurremise_en_retard
           - binary_sensor.thnomade_en_retard
           - binary_sensor.batnomade_en_retard
-          - binary_sensor.flotteurnomade_en_retard
           - binary_sensor.thcave_en_retard
           - binary_sensor.batcave_en_retard
           - binary_sensor.jncave_en_retard
@@ -2921,7 +2892,6 @@ automation:
           - binary_sensor.flotteurremise_en_retard
           - binary_sensor.thnomade_en_retard
           - binary_sensor.batnomade_en_retard
-          - binary_sensor.flotteurnomade_en_retard
           - binary_sensor.thcave_en_retard
           - binary_sensor.batcave_en_retard
           - binary_sensor.jncave_en_retard
@@ -2940,7 +2910,7 @@ automation:
       # à la sortie, mail si le capteur est toujours en retard (automatisation noeuds_maintenance_etat)
       - condition: template
         value_template: >-
-          {%- set noeuds = {'thremise': 'thremise', 'batremise': 'thremise', 'flotteurremise': 'thremise', 'thcave': 'thcave', 'batcave': 'thcave', 'jncave': 'thcave', 'thchrdc': 'thchrdc', 'batchrdc': 'thchrdc', 'thch1er': 'thch1er', 'batch1er': 'thch1er', 'thsdb': 'thsdb', 'batsdb': 'thsdb', 'coulsdb': 'thsdb'} -%}
+          {%- set noeuds = {'thremise': 'thremise', 'batremise': 'thremise', 'flotteurremise': 'thremise', 'thnomade': 'thnomade', 'batnomade': 'thnomade', 'thcave': 'thcave', 'batcave': 'thcave', 'jncave': 'thcave', 'thchrdc': 'thchrdc', 'batchrdc': 'thchrdc', 'thch1er': 'thch1er', 'batch1er': 'thch1er', 'thsdb': 'thsdb', 'batsdb': 'thsdb', 'coulsdb': 'thsdb'} -%}
           {%- set c = trigger.entity_id.split('.')[1] | replace('_en_retard', '') -%}
           {{ c not in noeuds or not is_state('sensor.' ~ noeuds[c] ~ '_maintenance', 'ACTIVE') }}
     actions:
@@ -2979,6 +2949,7 @@ automation:
       - trigger: state
         entity_id:
           - input_boolean.thremise_maintenance
+          - input_boolean.thnomade_maintenance
           - input_boolean.thcave_maintenance
           - input_boolean.thchrdc_maintenance
           - input_boolean.thch1er_maintenance
@@ -2991,6 +2962,7 @@ automation:
       - trigger: state
         entity_id:
           - input_boolean.thremise_maintenance
+          - input_boolean.thnomade_maintenance
           - input_boolean.thcave_maintenance
           - input_boolean.thchrdc_maintenance
           - input_boolean.thch1er_maintenance
@@ -3108,7 +3080,7 @@ automation:
         minutes: "/5"
     actions:
       - repeat:
-          for_each: ['thremise', 'thcave', 'thchrdc', 'thch1er', 'thsdb', 'prguirlande', 'noeud']
+          for_each: ['thremise', 'thnomade', 'thcave', 'thchrdc', 'thch1er', 'thsdb', 'prguirlande', 'noeud']
           sequence:
             - variables:
                 interrupteur: "input_boolean.{{ repeat.item }}_maintenance"
@@ -3182,6 +3154,7 @@ automation:
       - trigger: state
         entity_id:
           - sensor.thremise_maintenance
+          - sensor.thnomade_maintenance
           - sensor.thcave_maintenance
           - sensor.thchrdc_maintenance
           - sensor.thch1er_maintenance
@@ -3200,7 +3173,7 @@ automation:
           etat: "{{ trigger.to_state.state }}"
           message: "{{ trigger.to_state.attributes.message | default('') }}"
           retards: >-
-            {%- set r = {'thremise': ['binary_sensor.thremise_en_retard', 'binary_sensor.batremise_en_retard', 'binary_sensor.flotteurremise_en_retard'], 'thcave': ['binary_sensor.thcave_en_retard', 'binary_sensor.batcave_en_retard', 'binary_sensor.jncave_en_retard'], 'thchrdc': ['binary_sensor.thchrdc_en_retard', 'binary_sensor.batchrdc_en_retard'], 'thch1er': ['binary_sensor.thch1er_en_retard', 'binary_sensor.batch1er_en_retard'], 'thsdb': ['binary_sensor.thsdb_en_retard', 'binary_sensor.batsdb_en_retard', 'binary_sensor.coulsdb_en_retard'], 'prguirlande': [], 'noeud': []} -%}
+            {%- set r = {'thremise': ['binary_sensor.thremise_en_retard', 'binary_sensor.batremise_en_retard', 'binary_sensor.flotteurremise_en_retard'], 'thnomade': ['binary_sensor.thnomade_en_retard', 'binary_sensor.batnomade_en_retard'], 'thcave': ['binary_sensor.thcave_en_retard', 'binary_sensor.batcave_en_retard', 'binary_sensor.jncave_en_retard'], 'thchrdc': ['binary_sensor.thchrdc_en_retard', 'binary_sensor.batchrdc_en_retard'], 'thch1er': ['binary_sensor.thch1er_en_retard', 'binary_sensor.batch1er_en_retard'], 'thsdb': ['binary_sensor.thsdb_en_retard', 'binary_sensor.batsdb_en_retard', 'binary_sensor.coulsdb_en_retard'], 'prguirlande': [], 'noeud': []} -%}
             {{ r.get(capteur, []) | select('is_state', 'on') | map('state_attr', 'friendly_name')
                | map('replace', ' En retard', '') | list }}
       - choose:
@@ -3260,6 +3233,8 @@ automation:
     triggers:
       - trigger: mqtt
         topic: "home/confthremise/maintenance/etat"
+      - trigger: mqtt
+        topic: "home/confthnomade/maintenance/etat"
       - trigger: mqtt
         topic: "home/confthcave/maintenance/etat"
       - trigger: mqtt

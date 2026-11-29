@@ -25,10 +25,11 @@ NOEUDS = [
          mesures=[("sensor.thremise_temperature", "Température"), ("sensor.thremise_humidite", "Humidité"),
                   ("sensor.batremise_tension", "Batterie"), ("sensor.batremise_etat", "État batterie"),
                   ("sensor.flotteur_remise", "Flotteur")]),
-    # ThNomade : pas encore d'entités de mesure dans configuration.yaml ; vue=False : retiré de la vue Nœuds capteurs
-    # dans HA par l'utilisateur (export du 31/10/2026), entités et scripts gardés
-    dict(id="thnomade", nom="ThNomade", suffixe="Nomade", mode="lora", unites=["Th", "Bat", "Flotteur"], mesures=[],
-         vue=False),
+    # ThNomade : réactivé le 29/11/2026 pour la température / humidité EXTÉRIEURES (LoRa, DHT20, piles, sans flotteur) ;
+    # entités de mesure dans mqtt/capteurs/thnomade.yaml ; de nouveau dans la vue Nœuds capteurs
+    dict(id="thnomade", nom="ThNomade", suffixe="Nomade", mode="lora", unites=["Th", "Bat"],
+         mesures=[("sensor.thnomade_temperature", "Température"), ("sensor.thnomade_humidite", "Humidité"),
+                  ("sensor.batnomade_tension", "Batterie"), ("sensor.batnomade_etat", "État batterie")]),
     dict(id="thcave", nom="ThCave", suffixe="Cave", mode="lora", unites=["Th", "Bat", "Jn"], jn=True,
          mesures=[("sensor.thcave_temperature", "Température"), ("sensor.thcave_humidite", "Humidité"),
                   ("sensor.batcave_tension", "Batterie"), ("sensor.batcave_etat", "État batterie"),

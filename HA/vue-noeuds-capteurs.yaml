@@ -321,6 +321,267 @@ sections:
                 card_mod:
                   style: "ha-card { height: 60px !important; }"
 
+  # ======================= ThNomade (LoRa) =======================
+  - type: grid
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: heading
+            heading: ThNomade · LoRa
+            heading_style: title
+            icon: mdi:radio-tower
+          - type: entities
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            entities:
+              - entity: binary_sensor.thnomade_eveille
+                name: Éveillé
+              - entity: sensor.thnomade_derniere_trame
+                name: Dernière trame
+                format: relative
+              - entity: sensor.thnomade_commande_en_attente
+                name: Commande en attente
+              - entity: sensor.thnomade_config
+                name: Config reçue
+                format: relative
+              - entity: sensor.thnomade_version
+                name: Firmware
+              - type: attribute
+                entity: sensor.thnomade_version
+                attribute: compilation
+                name: Compilé le
+          - type: entities
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            title: Mesures
+            entities:
+              - entity: sensor.thnomade_temperature
+                name: Température
+              - entity: sensor.thnomade_humidite
+                name: Humidité
+              - entity: sensor.batnomade_tension
+                name: Batterie
+              - entity: sensor.batnomade_etat
+                name: État batterie
+          - type: markdown
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            title: Nouvelles des capteurs
+            content: |
+              {% set cfg = 'sensor.thnomade_config' %}
+              {% set sc = state_attr(cfg, 'sleepC') or state_attr(cfg, 'sleepI') %}
+              {% set sa = state_attr(cfg, 'sleepA') %}
+              {% if is_state('binary_sensor.thnomade_en_retard', 'on') %}⚠️ **ThNomade** : aucune nouvelle depuis le {{ state_attr('binary_sensor.thnomade_en_retard', 'le') }}
+              {% elif is_state('binary_sensor.thnomade_en_retard', 'off') %}✅ **ThNomade** : OK
+              {% else %}❔ **ThNomade** : pas encore d'information (nœud ou CYD antérieur à la 3.9 ?)
+              {% endif %}
+              {%- set f = state_attr(cfg, 'thhum_force') %}{% set al = state_attr(cfg, 'thhum_alerte') %}
+              {%- if f is not none and al is not none %}
+              {%- set f = f | int %}
+              {%- if sa | int(0) == 1 and sc | int(0) > 0 %}{% set s = sc | int %}{% set nb = [((f + s - 1) // s), 1] | max %}{% set it = nb * (s + 10) %}
+              {%- else %}{% set it = f %}{% endif %}
+              {%- set mini = it + 60 %}
+              {%- set d = [al | int * 60, mini] | max -%}
+              — alerte après **{{ (d // 3600) ~ ' h ' ~ '%02d' | format((d % 3600) // 60) if d >= 3600 else ((d // 60) ~ ' min') }}** sans nouvelle
+              ({{ 'au plus tôt' if al | int == 0 else ('délai saisi ' ~ al ~ ' min, relevé au minimum' if d == mini else 'délai saisi ' ~ al ~ ' min') }} ;
+              minimum {{ (mini // 3600) ~ ' h ' ~ '%02d' | format((mini % 3600) // 60) if mini >= 3600 else ((mini // 60) ~ ' min') }} :
+              forçage {{ f }} s{% if sa | int(0) == 1 %} = {{ nb }} réveils de {{ s }} s + 10 s{% endif %}, marge 60 s)
+              {% endif %}
+
+              {% if is_state('binary_sensor.batnomade_en_retard', 'on') %}⚠️ **BatNomade** : aucune nouvelle depuis le {{ state_attr('binary_sensor.batnomade_en_retard', 'le') }}
+              {% elif is_state('binary_sensor.batnomade_en_retard', 'off') %}✅ **BatNomade** : OK
+              {% else %}❔ **BatNomade** : pas encore d'information (nœud ou CYD antérieur à la 3.9 ?)
+              {% endif %}
+              {%- set f = state_attr(cfg, 'bat_force') %}{% set al = state_attr(cfg, 'bat_alerte') %}
+              {%- if f is not none and al is not none %}
+              {%- set f = f | int %}
+              {%- if sa | int(0) == 1 and sc | int(0) > 0 %}{% set s = sc | int %}{% set nb = [((f + s - 1) // s), 1] | max %}{% set it = nb * (s + 10) %}
+              {%- else %}{% set it = f %}{% endif %}
+              {%- set mini = it + 60 %}
+              {%- set d = [al | int * 60, mini] | max -%}
+              — alerte après **{{ (d // 3600) ~ ' h ' ~ '%02d' | format((d % 3600) // 60) if d >= 3600 else ((d // 60) ~ ' min') }}** sans nouvelle
+              ({{ 'au plus tôt' if al | int == 0 else ('délai saisi ' ~ al ~ ' min, relevé au minimum' if d == mini else 'délai saisi ' ~ al ~ ' min') }} ;
+              minimum {{ (mini // 3600) ~ ' h ' ~ '%02d' | format((mini % 3600) // 60) if mini >= 3600 else ((mini // 60) ~ ' min') }} :
+              forçage {{ f }} s{% if sa | int(0) == 1 %} = {{ nb }} réveils de {{ s }} s + 10 s{% endif %}, marge 60 s)
+              {% endif %}
+
+          - type: markdown
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            content: |
+              {% set sc = state_attr('sensor.thnomade_config', 'sleepC') %}
+              {% set si = state_attr('sensor.thnomade_config', 'sleepI') %}
+              {% if sc is not none %}
+              💤 **Sommeil en cours** : {{ sc }} s{% if sc != si %} (temporaire SLEEPS/M/L ; SLEEPI pour revenir à l'intervalle standard, {{ si }} s){% else %} (intervalle standard){% endif %}.
+
+              {% endif %}
+              {% if state_attr('sensor.thnomade_config', 'mute') == 1 %}
+              🔇 **Mesures muettes** : ThNomade n'émet plus ses mesures (MUTE OFF pour les rétablir).
+
+              {% endif %}
+              {% set r = states('sensor.thnomade_rapport') %}
+              {% if r not in ['unknown', 'unavailable'] %}
+              **État** (reçu {{ relative_time(as_datetime(state_attr('sensor.thnomade_rapport', 'recu'))) }}) :
+
+              {{ r | replace(' | ', '  \n') }}
+              {% else %}
+              *Pas encore de réponse au bouton État.*
+              {% endif %}
+              {% set e = state_attr('sensor.thnomade_config', 'erreur') %}
+              {% if e %}
+
+              ⚠️ **Refusé par le nœud** : {{ e }}
+              {% endif %}
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Relire
+                icon: mdi:refresh
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_commande
+                  data:
+                    capteur: thnomade
+                    commande: GET
+                card_mod:
+                  style: "ha-card { height: 60px !important; }"
+              - type: button
+                name: État
+                icon: mdi:information
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_commande
+                  data:
+                    capteur: thnomade
+                    commande: STATUS
+                card_mod:
+                  style: "ha-card { height: 60px !important; }"
+              - type: button
+                name: Annuler
+                icon: mdi:cancel
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_commande
+                  data:
+                    capteur: thnomade
+                    commande: ANNULER
+                card_mod:
+                  style: "ha-card { height: 60px !important; }"
+              - type: button
+                name: Redémarrer
+                icon: mdi:restart
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_commande
+                  data:
+                    capteur: thnomade
+                    commande: REBOOT
+                  confirmation:
+                    text: Redémarrer ThNomade à son prochain réveil ?
+                card_mod:
+                  style: |
+                    ha-card {
+                      height: 60px !important;
+                      background: rgba(200,0,0,0.2) !important;
+                    }
+                    ha-icon { color: red !important; }
+      - type: vertical-stack
+        cards:
+          - type: entities
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            title: Maintenance
+            entities:
+              - entity: input_boolean.thnomade_maintenance
+                name: Maintenance (jusqu'à extinction ; refusée si le nœud est invisible)
+          - type: markdown
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            content: |
+              {% set m = states('sensor.thnomade_maintenance') %}
+              {% set msg = state_attr('sensor.thnomade_maintenance', 'message') or '' %}
+              {% if m == 'ACTIVE' %}🔧 **En maintenance** : {{ msg | regex_replace('^ACTIVE,? *', '') }}
+              {% elif is_state('input_boolean.thnomade_maintenance', 'on') %}⏳ **En attente du réveil** de ThNomade (ordre dans la file du relais)
+              {% elif m == 'REFUSEE' %}❌ **Dernière demande refusée** : {{ msg | replace('REFUSEE ', '') }}
+              {% elif ' abandon' in msg %}⚠️ **Dernière maintenance abandonnée** : {{ msg | replace('INACTIVE abandon : ', '') }}
+              {% else %}Pas en maintenance.{% endif %}
+          - type: entities
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            title: Réglages (envoyés au prochain réveil)
+            entities:
+              - entity: input_boolean.thnomade_sleepa
+                name: Deep sleep actif
+              - entity: input_number.thnomade_sleepi
+                name: Intervalle deep sleep
+              - entity: input_number.thnomade_sleeps
+                name: Sommeil court (SLEEPS)
+              - entity: input_number.thnomade_sleepm
+                name: Sommeil moyen (SLEEPM)
+              - entity: input_number.thnomade_sleepl
+                name: Sommeil long (SLEEPL)
+              - entity: input_number.thnomade_wakei
+                name: Éveil maximum
+              - entity: input_boolean.thnomade_mute
+                name: Mesures muettes
+              - entity: input_number.thnomade_thhum_force
+                name: Forçage thermomètre
+              - entity: input_number.thnomade_thhum_alerte
+                name: Délai d'alerte thermomètre (min, 0 = au plus tôt)
+              - entity: input_number.thnomade_bat_force
+                name: Forçage batterie
+              - entity: input_number.thnomade_bat_alerte
+                name: Délai d'alerte batterie (min, 0 = au plus tôt)
+          - type: button
+            name: Enregistrer
+            icon: mdi:content-save
+            tap_action:
+              action: perform-action
+              perform_action: script.noeud_enregistrer
+              data:
+                capteur: thnomade
+            # Grisé et non cliquable tant qu'aucune config n'a été reçue du nœud (le script refuse aussi)
+            card_mod:
+              style: |
+                ha-card {
+                  height: 60px !important;
+                  {% if states('sensor.thnomade_config') in ['unknown', 'unavailable'] %}
+                  opacity: 0.4;
+                  pointer-events: none;
+                  {% endif %}
+                }
+          - type: entities
+            card_mod:
+              style: "ha-card { background: rgba(76,175,80,0.15) !important; }"
+            title: Commande libre
+            entities:
+              - entity: input_text.thnomade_commande
+                name: Commande
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Envoyer
+                icon: mdi:send
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_commande_libre
+                  data:
+                    capteur: thnomade
+                card_mod:
+                  style: "ha-card { height: 60px !important; }"
+              - type: button
+                name: Nettoyer retenu
+                icon: mdi:broom
+                tap_action:
+                  action: perform-action
+                  perform_action: script.noeud_nettoyer_retenu
+                  data:
+                    capteur: thnomade
+                  confirmation:
+                    text: Effacer le message retenu sur home/confthnomade/command ?
+                card_mod:
+                  style: "ha-card { height: 60px !important; }"
+
   # ======================= ThCave (LoRa) =======================
   - type: grid
     cards:

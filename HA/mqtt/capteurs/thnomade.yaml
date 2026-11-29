@@ -1,0 +1,75 @@
+# Capteurs MQTT du nœud ThNomade (ThNomade, BatNomade) : température / humidité EXTÉRIEURES, en LoRa (2026-11-29)
+# Inclus par configuration.yaml (mqtt: sensor: !include_dir_merge_list mqtt/capteurs/) :
+# liste YAML, chaque élément = un capteur. Copie de thremise.yaml sans le flotteur.
+# Disponibles seulement quand le CYD principal surveille ThNomade (case cochée sur sa page) : il publie alors
+# home/alerte/ThNomade et home/alerte/BatNomade.
+
+
+- name: "ThNomade Temperature"
+  unique_id: thnomade_temp
+  state_topic: "home/thermometre/state"
+  # Indisponible tant que le CYD signale le capteur en retard (home/alerte/<capteur> : OK / RETARD, retenu)
+  availability:
+    - topic: "home/alerte/ThNomade"
+      value_template: "{{ 'online' if value.startswith('OK') else 'offline' }}"
+  unit_of_measurement: "°C"
+  device_class: temperature
+  value_template: >
+    {% set parts = value.split(' ') %}
+    {% if parts[0]|upper == 'THNOMADE' and parts[1]|upper == 'TEMP' %}
+      {{ parts[4] }}
+    {% else %}
+      {{ 'None' if states('sensor.thnomade_temperature') in ['unavailable', 'unknown'] else states('sensor.thnomade_temperature') }}
+    {% endif %}
+
+
+- name: "ThNomade Humidite"
+  unique_id: thnomade_hum
+  state_topic: "home/thermometre/state"
+  # Indisponible tant que le CYD signale le capteur en retard (home/alerte/<capteur> : OK / RETARD, retenu)
+  availability:
+    - topic: "home/alerte/ThNomade"
+      value_template: "{{ 'online' if value.startswith('OK') else 'offline' }}"
+  unit_of_measurement: "%"
+  device_class: humidity
+  value_template: >
+    {% set parts = value.split(' ') %}
+    {% if parts[0]|upper == 'THNOMADE' and parts[1]|upper == 'HUM' %}
+      {{ parts[4] }}
+    {% else %}
+      {{ 'None' if states('sensor.thnomade_humidite') in ['unavailable', 'unknown'] else states('sensor.thnomade_humidite') }}
+    {% endif %}
+
+
+- name: "BatNomade Tension"
+  unique_id: batnomade_tension
+  state_topic: "home/thermometre/state"
+  # Indisponible tant que le CYD signale le capteur en retard (home/alerte/<capteur> : OK / RETARD, retenu)
+  availability:
+    - topic: "home/alerte/BatNomade"
+      value_template: "{{ 'online' if value.startswith('OK') else 'offline' }}"
+  unit_of_measurement: "V"
+  device_class: voltage
+  value_template: >
+    {% set parts = value.split(' ') %}
+    {% if parts[0]|upper == 'BATNOMADE' and parts[1]|upper == 'TENSION' %}
+      {{ parts[5] }}
+    {% else %}
+      {{ 'None' if states('sensor.batnomade_tension') in ['unavailable', 'unknown'] else states('sensor.batnomade_tension') }}
+    {% endif %}
+
+
+- name: "BatNomade Etat"
+  unique_id: batnomade_etat
+  state_topic: "home/thermometre/state"
+  # Indisponible tant que le CYD signale le capteur en retard (home/alerte/<capteur> : OK / RETARD, retenu)
+  availability:
+    - topic: "home/alerte/BatNomade"
+      value_template: "{{ 'online' if value.startswith('OK') else 'offline' }}"
+  value_template: >
+    {% set parts = value.split(' ') %}
+    {% if parts[0]|upper == 'BATNOMADE' and parts[1]|upper == 'TENSION' %}
+      {{ parts[2] | capitalize }}
+    {% else %}
+      {{ 'None' if states('sensor.batnomade_etat') in ['unavailable', 'unknown'] else states('sensor.batnomade_etat') }}
+    {% endif %}

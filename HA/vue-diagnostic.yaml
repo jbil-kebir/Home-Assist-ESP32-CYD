@@ -23,6 +23,7 @@ sections:
           ('sensor.cyd_aux2_version', 'CYD Aux 2', 'Home-Assist'),
           ('sensor.relaislora_version', 'Relais LoRa', 'Relais-Lora'),
           ('sensor.thremise_version', 'ThRemise', 'Capteur'),
+          ('sensor.thnomade_version', 'ThNomade', 'Capteur'),
           ('sensor.thcave_version', 'ThCave', 'Capteur'),
           ('sensor.thchrdc_version', 'ThChRDC', 'Capteur'),
           ('sensor.thch1er_version', 'ThCh1er', 'Capteur'),

@@ -1,0 +1,131 @@
+# Vue « Capteurs » du tableau Accueil (29/11/2026) : à coller en entier (✏️ → vue Capteurs → ⋮ → Modifier en YAML).
+# Base : export du 23/11 (tableau-accueil-complet.yaml) ; paires Salle de bain / Cuisine et Cave / Remise interverties,
+# ligne Extérieur (ThNomade) ajoutée avant Chaudière / Cuve.
+type: sections
+sections:
+- type: grid
+  cards:
+  - type: heading
+    heading: Capteurs
+    heading_style: title
+  - type: vertical-stack
+    cards:
+    - type: horizontal-stack
+      cards:
+      - type: heading
+        icon: mdi:bed
+        heading: Chambre RDC
+        heading_style: title
+      - type: heading
+        icon: mdi:bed
+        heading: Chambre 1er
+        heading_style: title
+    - type: horizontal-stack
+      cards:
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thchrdc_temperature
+        - entity: sensor.thchrdc_humidite
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thch1er_temperature
+        - entity: sensor.thch1er_humidite
+    - type: horizontal-stack
+      cards:
+      - type: heading
+        icon: mdi:shower
+        heading: Salle de bain
+        heading_style: title
+      - type: heading
+        icon: mdi:gamepad-round-left
+        heading: Cuisine
+        heading_style: title
+    - type: horizontal-stack
+      cards:
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thsdb_temperature
+        - entity: sensor.thsdb_humidite
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thcyd_temperature
+        - entity: sensor.thcyd_humidite
+    - type: horizontal-stack
+      cards:
+      - type: heading
+        icon: mdi:barrel
+        heading: Cave
+        heading_style: title
+      - type: heading
+        icon: mdi:garage
+        heading: Remise
+        heading_style: title
+    - type: horizontal-stack
+      cards:
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thcave_temperature
+        - entity: sensor.thcave_humidite
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thremise_temperature
+        - entity: sensor.thremise_humidite
+    - type: horizontal-stack
+      cards:
+      - type: heading
+        icon: mdi:weather-partly-cloudy
+        heading: Extérieur
+        heading_style: title
+    - type: horizontal-stack
+      cards:
+      - show_name: false
+        show_icon: true
+        show_state: true
+        type: glance
+        entities:
+        - entity: sensor.thnomade_temperature
+        - entity: sensor.thnomade_humidite
+    - type: horizontal-stack
+      cards:
+      - type: custom:mushroom-entity-card
+        entity: sensor.coulsdb_del
+        name: Chaudiere
+        icon: mdi:fire
+        card_mod:
+          style: "ha-state-icon {\n  color: {{ 'green' if states('sensor.coulsdb_del') == 'Allumee' else 'red' }} !important;\n}\n.shape {\n  background: none !important;\n}        \n"
+      - type: custom:mushroom-entity-card
+        entity: sensor.flotteur_remise
+        name: Cuve
+        icon: mdi:water-circle
+        icon_color: none
+        card_mod:
+          style: |
+            ha-state-icon {
+              color: {{ 'green' if states('sensor.flotteur_remise') == 'Cuve vide' else 'red' }} !important;
+            }
+            .shape {
+              background: none !important;
+            }
+max_columns: 4
+cards: []
+icon: mdi:leak
+show_icon_and_title: true
+title: Capteurs

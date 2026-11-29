@@ -1,6 +1,7 @@
 # Tableau « Accueil » COMPLET (7 vues) : export .storage/lovelace.dashboard_accueil du 12/11/2026
 # + vue Chauffage RDC de vue-chauffage-rdc.yaml (23/11/2026, après Chaudière)
 # + vue Actionneurs de vue-actionneurs.yaml (carte Chauffage RdC, couleur de Lumière cave selon sensor.jncave_etat).
+# + 29/11/2026, vue Accueil : Cuisine (ThCYD) et Cour (ThNomade) dans les graphiques de températures.
 # Installation : tableau Accueil → ✏️ → ⋮ → « Éditeur de configuration brute » → tout remplacer par ce fichier.
 views:
 - type: sections
@@ -19,7 +20,7 @@ views:
     - type: horizontal-stack
       cards:
       - type: custom:mini-graph-card
-        name: Températures inérieures
+        name: Températures intérieures
         font_size: 60
         entities:
         - entity: sensor.thchrdc_temperature
@@ -34,6 +35,11 @@ views:
         - entity: sensor.thsdb_temperature
           name: Sdb
           color: red
+          y_axis: secondary
+          show_state: true
+        - entity: sensor.thcyd_temperature
+          name: Cuisine
+          color: purple
           y_axis: secondary
           show_state: true
         hours_to_show: 24
@@ -54,6 +60,11 @@ views:
         - entity: sensor.thremise_temperature
           name: Remise
           color: yellow
+          y_axis: secondary
+          show_state: true
+        - entity: sensor.thnomade_temperature
+          name: Cour
+          color: cyan
           y_axis: secondary
           show_state: true
         hours_to_show: 24

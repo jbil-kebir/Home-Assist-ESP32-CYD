@@ -4,6 +4,8 @@
 # des 5 nœuds capteurs (binary_sensor.<id>_eveille : vert = éveillé, rouge = endormi, gris = inconnu ; clic → Nœuds capteurs).
 # 09/11/2026 : + pastille NoeudChauffageSdb après ThSdb : couleur = présence du C3 (binary_sensor.c3_chauffage_sdb, ALIVE) vert / rouge / gris,
 # texte = état du chauffage confirmé par le CYD (switch.chauffage : Marche / Arrêt / ?) ; clic → vue Actionneurs.
+# 29/11/2026 : graphiques de températures : + Cuisine (sensor.thcyd_temperature) dans « Températures intérieures » (titre
+# corrigé, « inérieures »), + Cour (sensor.thnomade_temperature) dans « Températures extérieures ».
 # À coller : ✏️ → vue Accueil → ⋮ → « Modifier en YAML » → tout remplacer.
 type: sections
 max_columns: 4
@@ -21,7 +23,7 @@ sections:
       - type: horizontal-stack
         cards:
           - type: custom:mini-graph-card
-            name: Températures inérieures
+            name: Températures intérieures
             font_size: 60
             entities:
               - entity: sensor.thchrdc_temperature
@@ -36,6 +38,11 @@ sections:
               - entity: sensor.thsdb_temperature
                 name: Sdb
                 color: red
+                y_axis: secondary
+                show_state: true
+              - entity: sensor.thcyd_temperature
+                name: Cuisine
+                color: purple
                 y_axis: secondary
                 show_state: true
             hours_to_show: 24
@@ -56,6 +63,11 @@ sections:
               - entity: sensor.thremise_temperature
                 name: Remise
                 color: yellow
+                y_axis: secondary
+                show_state: true
+              - entity: sensor.thnomade_temperature
+                name: Cour
+                color: cyan
                 y_axis: secondary
                 show_state: true
             hours_to_show: 24
