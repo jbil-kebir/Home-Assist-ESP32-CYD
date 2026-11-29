@@ -78,7 +78,7 @@ Vue de dessus, couvercle retiré :
 ### 3.5 Côté gauche
 
 - **DHT20** vissé à l'extérieur, capteur vers l'avant : trou Ø 3,4 pour une **vis M3 × 8 + écrou** (à l'intérieur), à
-  28 mm au-dessus du fond intérieur ; **trou du câble** Ø 6 juste derrière les broches. Loin du MP1584EN (arrière).
+  28 mm au-dessus du fond intérieur ; **trou du câble** Ø 6 juste derrière les broches, prolongé par une **rainure de 2 mm** jusqu'au haut de la paroi (ouverte côté couvercle) : le câble, soudé au DHT20 et terminé par sa fiche JST, s'y glisse par le haut, sans démonter la fiche (capteur démontable, 2026-11-29). Loin du MP1584EN (arrière).
 - **Aération** : 5 fentes 3 × 8 mm en bas, vers l'arrière.
 - **Antenne Wi-Fi** souple collée à l'intérieur, au-dessus des fentes (appui de 1 mm à 14 mm du fond intérieur), dans
   la moitié arrière ; l'antenne gravée du DevKit (avant gauche) n'a rien en face.
@@ -93,7 +93,7 @@ Vue de dessus, couvercle retiré :
 ## 4. Montage
 
 1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
-2. Monter l'interrupteur et la LED en façade, le DHT20 sur la paroi gauche (vis M3 + écrou), passer son câble.
+2. Monter l'interrupteur et la LED en façade, le DHT20 sur la paroi gauche (vis M3 + écrou), glisser son câble par la rainure jusqu'au trou.
 3. Coller les antennes Wi-Fi (paroi gauche) et LoRa (paroi droite, en haut), sur leurs appuis.
 4. Poser la carte, prise SMA du CC1101 et jack face à leurs trous, visser (4 vis M3 × 6).
 5. Brancher les câbles (J2 interrupteur, J3 DHT20, J4 LED, antennes u.FL), visser l'antenne 433 MHz dehors.

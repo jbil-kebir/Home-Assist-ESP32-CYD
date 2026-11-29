@@ -82,6 +82,9 @@ dht_trou = 3.4;
 // Trou du câble (fils soudés ou Dupont sur les broches, JST-XH dans le boîtier), derrière les broches
 dht_cable_y = 42;
 dht_cable_trou = 6;
+// Rainure (largeur) du trou du câble jusqu'au haut de la paroi (ouverte côté couvercle, qui la referme) : les fils,
+// soudés au DHT20 et terminés par la fiche JST, s'y glissent par le haut ; module démontable (2026-11-29)
+dht_rainure = 2;
 // Fentes d'aération (paroi gauche et paroi droite) : Y des centres, taille (Y × Z), hauteur du bas
 aeration_gauche_y = [52, 58, 64, 70, 76];
 aeration_droite_y = [62, 68, 74, 80];
@@ -165,6 +168,7 @@ module boite() {
         // paroi gauche : DHT20 (vis M3), câble, aération
         translate([-paroi - 1, dht_trou_y, dht_hauteur]) rotate([0, 90, 0]) cylinder(d = dht_trou, h = paroi + 2);
         translate([-paroi - 1, dht_cable_y, dht_hauteur]) rotate([0, 90, 0]) cylinder(d = dht_cable_trou, h = paroi + 2);
+        translate([-paroi - 1, dht_cable_y - dht_rainure / 2, dht_hauteur]) cube([paroi + 2, dht_rainure, H + 1 - dht_hauteur]);   // rainure du câble
         for (y = aeration_gauche_y) fente_x(0, y, aeration_bas + aeration_fente[1] / 2, aeration_fente);
         // façade avant : interrupteur, LED
         translate([interrupteur_x, -paroi - 1, facade_hauteur]) rotate([-90, 0, 0]) cylinder(d = interrupteur_trou, h = paroi + 2);

@@ -1,6 +1,6 @@
 # Capteur C3 Xiao, configuration Chaudière (ThSdb, USB) — Boîtier
 
-Version du 2026-11-28. **État : tracé, pas encore imprimé.** Boîtier du capteur chaudière ThSdb monté sur la carte
+Version du 2026-11-29 (oreilles du bas déplacées sur les côtés). **État : tracé, vérifié, prêt à imprimer.** Boîtier du capteur chaudière ThSdb monté sur la carte
 **Capteur C3 Xiao** (46 × 65, `../../pcb/Capteur C3 Xiao/CapteurC3Xiao.md`, configuration Chaudière : XIAO ESP32-C3,
 DHT20, TCS34725, LED bleue, alimentation par l'USB-C du XIAO).
 
@@ -17,9 +17,9 @@ Source OpenSCAD commentée : `boitier_c3_chaudiere.scad` (réglages dans Fenêtr
 | Besoin | Réponse |
 |---|---|
 | Pose | au bout du coffrage en bois fixé au mur, au-dessus du voyant de la chaudière ; boîtier à plat sur le coffrage, **couvercle vers la pièce**, **en hauteur** (91 mm à la verticale, 2026-11-28) |
-| Fixation | 4 oreilles, vis à bois Ø 4 à tête fraisée ; cales éventuelles entre boîtier et coffrage décidées au montage |
+| Fixation | 4 oreilles, vis à bois Ø 4 à tête fraisée : 2 sur la paroi haute, **2 sur les parois latérales en bas** (rien ne dépasse sous la paroi basse : le boîtier descend jusqu'à ce que le TCS34725 touche presque la LED du voyant, 2026-11-29) ; cales éventuelles entre boîtier et coffrage décidées au montage |
 | TCS34725 | **dehors, sous la paroi basse, centré**, capteur vers le bas (vers le voyant) ; vissé par ses 2 trous (vis M2 + écrou à l'intérieur) ; fenêtre dans la paroi pour les fils ; centre du capteur à 11 mm de la face arrière |
-| DHT20 | **dehors, sur le couvercle**, côté droit en face de J1, vis M3 + écrou ; capteur vers le haut, broches vers le bas ; trou du câble rebouché |
+| DHT20 | **dehors, sur le couvercle**, côté droit en face de J1, vis M3 + écrou ; capteur vers le haut, broches vers le bas ; trou du câble rebouché ; **rainures** pour glisser les câbles du DHT20 et du TCS34725 avec leur fiche JST (capteurs démontables, 2026-11-29) |
 | Prise USB-C | à gauche, fente |
 | LED bleue D1 | trou dans la paroi gauche, pattes pliées à 90° |
 | Antenne | Wi-Fi souple 40 × 20 contre la paroi haute (pas de LoRa sur le XIAO C3) |
@@ -31,29 +31,30 @@ Source OpenSCAD commentée : `boitier_c3_chaudiere.scad` (réglages dans Fenêtr
 | Cote | Ancien boîtier (carte 46 × 41) | **Ce boîtier (carte C3 46 × 65)** |
 |---|---|---|
 | Intérieur | 57 × 55 × 33 mm | **57 × 79 × 28 mm** (hauteur : du fond intérieur au dessous du couvercle) |
-| Extérieur, fermé | 69 × 67 × 37 mm | **69 × 91 × 32 mm** (colonnes des coins comprises) ; ≈ 109 mm de haut avec les oreilles |
+| Extérieur, fermé | 69 × 67 × 37 mm | **69 × 91 × 32 mm** (colonnes des coins comprises) ; avec les oreilles : **87 mm de large × 100 mm de haut** |
 | Parois, fond, couvercle | 2 mm | 2 mm |
 
 Vue de face (posé sur le coffrage, couvercle vers soi) :
 
 ```
-        (oreille)                              (oreille)
-   ◯──────────────────────────────────────────────◯
-   │  ░░░░░ antenne Wi-Fi (paroi haute) ░░░░        │
-   │ ┌──────────────────────────────[J2]──────┐     │
-   │ │                                         │     │
-  ═╡ │ ┌────────┐                   ┌───────┐  │     │
- USB │ │ XIAO C3│                   │ DHT20 │  │     │
-   │ │ └────────┘                   │(sur le│  │     │
-  o╡ │                              │couv.) │  │     │
- LED │              TP TP TP TP     └─┬┬┬┬──┘[J1]    │
-   │ │                                o (câble)│     │
-   │ │  bande alimentation (J3, J4, U1… non    │     │
-   │ │  montés en configuration Chaudière)     │     │
-   │ └─────────────────────────────────────────┘     │
-   ◯────────────┬─────────────────┬────────────────◯
-   (oreille)    │    TCS34725     │       (oreille)
-                └─────────────────┘  ← dessous, capteur vers le voyant
+          (oreille)                          (oreille)
+              ◯                                  ◯
+     ┌────────┴──────────────────────────────────┴───┐
+     │  ░░░░░ antenne Wi-Fi (paroi haute) ░░░░        │
+     │ ┌──────────────────────────────[J2]──────┐     │
+     │ │                                         │     │
+    ═╡ │ ┌────────┐                   ┌───────┐  │     │
+   USB │ │ XIAO C3│                   │ DHT20 │  │     │
+     │ │ └────────┘                   │(sur le│  │     │
+    o╡ │                              │couv.) │  │     │
+   LED │              TP TP TP TP     └─┬┬┬┬──┘[J1]    │
+     │ │                                o (câble)│     │
+     │ │  bande alimentation (J3, J4, U1… non    │     │
+  ◯──┤ │  montés en configuration Chaudière)     │     ├──◯
+(oreille)└─────────────────────────────────────────┘   (oreille)
+     └──────────────┬─────────────────┬──────────────┘
+                    │    TCS34725     │  ← dessous, capteur vers le voyant
+                    └─────────────────┘    (rien d'autre sous la paroi basse)
 ```
 
 Coordonnées ci-dessous : X depuis la paroi gauche intérieure, Y depuis la paroi basse intérieure, Z depuis le fond
@@ -90,6 +91,9 @@ intérieur.
 - 2 trous Ø 2,4 à X = 21 et 36 mm, Z = 17 mm ; **écrous M2** dans 2 logements hexagonaux creusés dans des bossages
   intérieurs, **vis M2 × 8** vissées de l'extérieur.
 - **Fenêtre des fils** 19 × 3 mm sur la rangée de broches, cachée par le module (entaille de 0,5 mm dans le fond).
+- **Rainure de 2 mm** au milieu (X = 28,5), de la fenêtre jusqu'au haut de la paroi, entre les 2 bossages des écrous :
+  le câble, soudé au module et terminé par sa fiche JST, s'y glisse fil par fil par le haut, couvercle ouvert ; le
+  module se démonte sans dessouder (2026-11-29). Au-dessus du module (Z = 19 à 28), la rainure reste visible.
 - Les fils entrent au ras du fond, remontent dans les 4 mm entre la paroi basse et la carte, puis passent au-dessus de
   la carte (bande alimentation vide, puis côté droit : points de test et J1) jusqu'à J2 en haut : ≈ 70 mm (câble
   JST-XH 5 broches de 20 cm prévu).
@@ -106,31 +110,40 @@ intérieur.
   - trou Ø 3,4 à Y = 56,5 pour la vis M3 + écrou (sous le couvercle) ;
   - plaquette de Y = 50 (bord côté broches) à 78,5, capteur ajouré en haut ;
   - **trou du câble Ø 6** à Y = 43, sous la pointe des broches coudées (7 mm), près de J1 (Y ≈ 47) ; reboucher le
-    trou au montage (colle chaude ou mastic).
+    trou au montage (colle chaude, qui se retire) ;
+  - **rainure de 2 mm** du trou jusqu'au bord droit du couvercle (rebord de centrage compris) : le câble, soudé au
+    DHT20 et terminé par sa fiche JST, s'y glisse par le côté (2026-11-29).
 - À imprimer face extérieure sur le plateau (le STL est déjà retourné) : pas de support.
 
 ### 3.7 Fixation sur le coffrage
 
-- 4 oreilles (2 en haut, 2 en bas) à X = 8 et 49 mm, hors de la zone du TCS34725 (X = 18,5 à 38,5) ; 14 mm de large,
-  4 mm d'épaisseur, au niveau du fond ; trou Ø 4,5 à 6 mm de la paroi, **fraisé à 90°** (Ø 8,5) pour une vis à bois Ø 4
-  à tête fraisée.
+- 4 oreilles de 14 mm de large et 4 mm d'épaisseur, au niveau du fond, saillie 13 mm ; trou Ø 4,5 à 6 mm de la paroi,
+  **fraisé à 90°** (Ø 8,5) pour une vis à bois Ø 4 à tête fraisée :
+  - 2 sur la **paroi haute**, à X = 8 et 49 mm ;
+  - 2 sur les **parois latérales, en bas**, à Y = 9 mm (réglage `oreille_bas_y`), sous la LED bleue (Y = 37,5) et la
+    fente USB-C (Y = 44,5 à 57,5), et au niveau du fond donc bien plus bas qu'elles en Z : rien ne gêne.
+- Depuis le 2026-11-29, **plus rien ne dépasse sous la paroi basse** à part le TCS34725 : on peut descendre le boîtier
+  jusqu'à ce que le capteur touche presque la LED du voyant. Seules les colonnes des vis du couvercle, aux coins,
+  descendent 0,4 mm plus bas que la face du capteur (6 mm sous l'intérieur contre 5,6), à 21 mm de part et d'autre
+  du capteur.
 
 ## 4. Montage
 
 1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
 2. Souder les fils du câble J2 sur le TCS34725 (VIN, GND, SCL, SDA, LED), côté face sans composants.
-3. Passer les fils par la fenêtre de la paroi basse, poser les 2 écrous M2 dans leurs logements, visser le module
-   (2 vis M2 × 8).
+3. Glisser les fils par la rainure de la paroi basse (par le haut) jusqu'à la fenêtre, poser les 2 écrous M2 dans
+   leurs logements, visser le module (2 vis M2 × 8).
 4. Visser la carte sur les plots (4 vis M3 × 6), brancher J2.
 5. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
 6. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble.
 7. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
    TCS34725 face au voyant.
-8. Couvercle : visser le DHT20 (vis M3 + écrou), passer son câble par le trou, brancher J1, reboucher le trou.
+8. Couvercle : visser le DHT20 (vis M3 + écrou), glisser son câble par la rainure du bord droit jusqu'au trou,
+   brancher J1, reboucher le trou.
 9. Brancher le câble USB-C, fermer le couvercle (4 vis M3 × 8).
 
 ## 5. À vérifier avant impression
 
-- Place sur le coffrage : 69 mm de large × 91 mm de haut (≈ 109 mm avec les oreilles).
+- Place sur le coffrage : 87 mm de large × 100 mm de haut, oreilles comprises (boîtier seul 69 × 91) : **vérifiée OK le 2026-11-29**.
 - Hauteurs du XIAO C3 : FAIT le 2026-11-28 (dessus de la prise USB-C à 15,5 mm, fente corrigée).
-- Fiche du câble USB-C utilisé (fente 13 × 8).
+- Fiche du câble USB-C utilisé : **mesurée le 2026-11-29, 11 × 6 mm** → passe dans la fente 13 × 8 (1 mm de jeu de chaque côté).

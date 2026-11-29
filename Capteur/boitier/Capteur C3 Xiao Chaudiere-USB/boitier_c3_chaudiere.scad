@@ -8,7 +8,7 @@
 //    - BOÎTE (PETG) : fond + parois, 4 plots de la carte, fente de la prise USB-C et trou de la LED bleue (paroi
 //      gauche), fixation du TCS34725 sous la paroi basse (2 trous M2, logements d’écrous, fenêtre des fils au ras du fond),
 //      appui de l'antenne Wi-Fi souple (paroi haute), 4 colonnes de vis du couvercle aux coins
-//      (à l'extérieur), 4 oreilles de fixation ;
+//      (à l'extérieur), 4 oreilles de fixation (2 en haut, 2 sur les côtés en bas) ;
 //    - COUVERCLE (PETG), face tournée vers la pièce : plaque vissée (4 vis M3), rebord de centrage, trou M3 du
 //      DHT20 (vissé dehors) et trou de son câble.
 //
@@ -78,6 +78,9 @@ tcs_trou = 2.4;
 // intérieur de tcs_entaille au plus (la rangée de broches est presque au niveau du fond)
 tcs_fenetre = [19, 3];
 tcs_entaille = 0.5;
+// Rainure verticale (largeur X) de la fenêtre jusqu'au haut de la paroi, entre les 2 bossages : les fils, soudés au
+// module et terminés par la fiche JST, s'y glissent par le haut (couvercle ouvert) ; module démontable (2026-11-29)
+tcs_rainure = 2;
 // Logement de l'écrou M2 (4 mm sur plats) dans un bossage intérieur : bossage (X, Y, Z), écrou (sur plats, épaisseur)
 tcs_bossage = [8, 3, 8];
 tcs_ecrou = [4.3, 1.8];
@@ -93,6 +96,9 @@ dht_trou_broches = 6.5;
 dht_broches = 7;
 dht_trou = 3.4;
 dht_cable_trou = 6;
+// Rainure (largeur Y) du trou du câble jusqu'au bord droit du couvercle : les fils, soudés au DHT20 et terminés par
+// la fiche JST, s'y glissent par le côté ; module démontable (2026-11-29)
+dht_rainure = 2;
 
 /* [Antenne Wi-Fi souple (paroi haute, dedans)] */
 // Antenne du XIAO 40 × 20 contre la paroi haute : X de début, bas (pas de LoRa sur le XIAO C3)
@@ -114,9 +120,11 @@ rebord_epaisseur = 1.2;
 jeu = 0.3;
 
 /* [Fixation sur le coffrage] */
-// 4 oreilles (2 en haut, 2 en bas, hors de la zone du TCS) : position X des centres, saillie, largeur, épaisseur ;
-// vis à bois Ø 4 fraisées
+// 4 oreilles, vis à bois Ø 4 fraisées : 2 sur la paroi HAUTE (position X des centres) et 2 sur les parois LATÉRALES,
+// en bas (position Y des centres) : rien ne dépasse sous la paroi basse, le TCS34725 peut descendre au ras du voyant
+// (2026-11-29) ; saillie, largeur, épaisseur
 oreille_x = [8, 49];
+oreille_bas_y = 9;
 oreille = [13, 14, 4];
 oreille_trou = 4.5;
 oreille_fraisure = 8.5;
@@ -149,21 +157,28 @@ module contour() {
     }
 }
 
-module oreilles() {
+module oreille() {   // une oreille, saillante vers -Y depuis Y = 0, posée au niveau de la face arrière
     yt = -(oreille[0] - oreille[1] / 2);   // centre du trou, depuis la face extérieure de la paroi
-    for (s = [0, 1], x = oreille_x) translate([x, s ? W + paroi : -paroi, -fond]) mirror([0, s, 0])
-        difference() {
-            hull() {
-                translate([-oreille[1] / 2, -0.01, 0]) cube([oreille[1], 0.01, oreille[2]]);
-                translate([0, yt, 0]) cylinder(d = oreille[1], h = oreille[2]);
-            }
-            translate([0, yt, -1]) {
-                cylinder(d = oreille_trou, h = oreille[2] + 2);
-                // fraisure à 90° sur le dessus (tête de la vis à bois au ras)
-                translate([0, 0, 1 + oreille[2] - oreille_fraisure / 2 + oreille_trou / 2])
-                    cylinder(d1 = oreille_trou, d2 = oreille_fraisure + 0.2, h = (oreille_fraisure - oreille_trou) / 2 + 0.1);
-            }
+    difference() {
+        hull() {
+            translate([-oreille[1] / 2, -0.01, 0]) cube([oreille[1], 0.01, oreille[2]]);
+            translate([0, yt, 0]) cylinder(d = oreille[1], h = oreille[2]);
         }
+        translate([0, yt, -1]) {
+            cylinder(d = oreille_trou, h = oreille[2] + 2);
+            // fraisure à 90° sur le dessus (tête de la vis à bois au ras)
+            translate([0, 0, 1 + oreille[2] - oreille_fraisure / 2 + oreille_trou / 2])
+                cylinder(d1 = oreille_trou, d2 = oreille_fraisure + 0.2, h = (oreille_fraisure - oreille_trou) / 2 + 0.1);
+        }
+    }
+}
+
+module oreilles() {
+    // paroi haute
+    for (x = oreille_x) translate([x, W + paroi, -fond]) mirror([0, 1, 0]) oreille();
+    // parois latérales, en bas (gauche puis droite)
+    translate([-paroi, oreille_bas_y, -fond]) rotate(-90) oreille();
+    translate([L + paroi, oreille_bas_y, -fond]) rotate(90) oreille();
 }
 
 module boite() {
@@ -193,6 +208,8 @@ module boite() {
                 cylinder(d = (tcs_ecrou[0] + 0.3) / cos(30), h = tcs_ecrou[1] + 1, $fn = 6);
         }
         translate([tcs_x - tcs_fenetre[0] / 2, -paroi - 1, tcs_fenetre_z - tcs_fenetre[1] / 2]) cube([tcs_fenetre[0], paroi + 2, tcs_fenetre[1]]);
+        // rainure des fils : de la fenêtre jusqu'au haut de la paroi (ouverte côté couvercle)
+        translate([tcs_x - tcs_rainure / 2, -paroi - 1, tcs_fenetre_z]) cube([tcs_rainure, paroi + 2, H + 1 - tcs_fenetre_z]);
         // avant-trous des vis du couvercle
         for (c = colonnes) translate([c[0], c[1], H - vis_colonne_profondeur]) cylinder(d = vis_pilote, h = vis_colonne_profondeur + 1);
     }
@@ -219,6 +236,9 @@ module couvercle() {   // dessiné en place (dessous à Z = H) ; à imprimer ret
         // DHT20 : trou M3 et trou du câble
         translate([dht_x, dht_trou_y, H - 1]) cylinder(d = dht_trou, h = couvercle_epaisseur + 2);
         translate([dht_x, dht_cable_y, H - 1]) cylinder(d = dht_cable_trou, h = couvercle_epaisseur + 2);
+        // rainure des fils : du trou du câble jusqu'au bord droit (traverse aussi le rebord de centrage)
+        translate([dht_x, dht_cable_y - dht_rainure / 2, H - rebord_hauteur - 1])
+            cube([L + 2 * paroi + colonne_diametre - dht_x, dht_rainure, rebord_hauteur + couvercle_epaisseur + 2]);
     }
 }
 

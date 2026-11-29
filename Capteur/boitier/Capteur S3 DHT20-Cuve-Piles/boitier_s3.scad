@@ -82,6 +82,9 @@ dht_trou_broches = 6.5;
 dht_broches = 7;
 dht_trou = 3.4;
 dht_cable_trou = 6;
+// Rainure (largeur) du trou du câble jusqu'au haut de la paroi (ouverte côté couvercle, qui la referme) : les fils,
+// soudés au DHT20 et terminés par la fiche JST, s'y glissent par le haut ; module démontable (2026-11-29)
+dht_rainure = 2;
 
 /* [Antennes souples (à l'intérieur, contre les parois)] */
 // Wi-Fi du XIAO 40 × 20 (paroi haute) : X de début, bas ; LoRa du Wio 40 × 10 (paroi gauche) : Y de début, bas
@@ -188,6 +191,7 @@ module boite() {
         // DHT20 (paroi haute) : trou M3 et trou du câble
         translate([dht_trou_x, W - 1, dht_hauteur]) rotate([-90, 0, 0]) cylinder(d = dht_trou, h = paroi + 2);
         translate([dht_cable_x, W - 1, dht_hauteur]) rotate([-90, 0, 0]) cylinder(d = dht_cable_trou, h = paroi + 2);
+        translate([dht_cable_x - dht_rainure / 2, W - 1, dht_hauteur]) cube([dht_rainure, paroi + 2, H + 1 - dht_hauteur]);   // rainure du câble
         // avant-trous des vis : couvercle en haut, socle en bas
         for (c = colonnes) {
             translate([c[0], c[1], H - vis_colonne_profondeur]) cylinder(d = vis_pilote, h = vis_colonne_profondeur + 1);

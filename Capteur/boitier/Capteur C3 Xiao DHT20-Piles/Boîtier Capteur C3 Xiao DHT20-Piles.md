@@ -84,7 +84,7 @@ intérieur de la boîte (négatif dans le socle).
 - Plaquette à plat contre la paroi haute, **capteur à gauche, broches coudées à droite**, centrée à Z = 13,5 mm
   (milieu de la boîte fermée) ; de X = 21,5 à 50 mm.
 - Trou Ø 3,4 à X = 43,5 mm pour la vis M3 + écrou (à l'intérieur, à droite de l'antenne).
-- **Trou du câble Ø 6** à X = 57 mm, sous la pointe des broches ; les fils vont à J1 ; reboucher le trou au montage.
+- **Trou du câble Ø 6** à X = 57 mm, sous la pointe des broches, prolongé par une **rainure de 2 mm** jusqu'au haut de la paroi (ouverte côté couvercle) : le câble, soudé au DHT20 et terminé par sa fiche JST, s'y glisse par le haut, sans démonter la fiche (capteur démontable, 2026-11-29) ; les fils vont à J1 ; reboucher le trou au montage (colle chaude, qui se retire).
 
 ### 3.4 Antenne Wi-Fi
 
@@ -125,7 +125,7 @@ intérieur de la boîte (négatif dans le socle).
    fond.
 4. Visser la carte sur les plots (4 vis M3 × 6) ; brancher les piles sur J3 (+ / −), l'interrupteur sur J4.
 5. Coller l'antenne Wi-Fi contre la paroi haute, brancher son câble sur le XIAO.
-6. Visser le DHT20 sur la paroi haute (vis M3 + écrou), passer son câble par le trou, brancher J1, reboucher le trou.
+6. Visser le DHT20 sur la paroi haute (vis M3 + écrou), glisser son câble par la rainure jusqu'au trou, brancher J1, reboucher le trou.
 7. Visser le socle sous la boîte (4 vis M3 × 25), coller les patins.
 8. **Interrupteur sur ARRÊT**, fermer le couvercle (4 vis M3 × 8).
 9. Piles : retourner le boîtier (sur un côté), pousser la trappe vers la gauche, mettre les 4 piles, refermer jusqu'au
