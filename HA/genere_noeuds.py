@@ -1886,6 +1886,10 @@ styles:
         ]]]
 """
 
+# Prise Eve du poêle RDC : son bouton est dans la vue « Poêle » (vue-poele.yaml, 02/12/2026), plus dans Actionneurs ;
+# retiré d'ici si un export de la vue le contient encore
+POELE_PRISE_ENTITE = "switch.eve_energy_20ebo8301"
+
 
 # Bloc Chaudière en tête de la vue Actionneurs : titre « Chaudière », carte ThSdb (capteur de la DEL : éveillé / endormi,
 # réveil ou endormissement estimé, boutons Réveiller / Endormir, délai — packages/thsdb_sommeil.yaml), boutons de la chaudière
@@ -1967,6 +1971,8 @@ def vue_actionneurs():
     # Chauffage RdC (prise 433 MHz du CYD) : juste au-dessus du bloc de la cave (jour / nuit + lumière), ajouté s'il manque
     if not any(CHAUFFAGE_RDC_ENTITE in json.dumps(c) for c in cartes):
         cartes.insert(i, yaml.safe_load(CARTE_CHAUFFAGE_RDC))
+    # Prise du poêle RDC : dans la vue Poêle (vue-poele.yaml), pas ici
+    cartes[:] = [c for c in cartes if c.get("entity") != POELE_PRISE_ENTITE]
     sablier_appareils_verifies(cartes)
     bloc_chaudiere(cartes)
     entete = (f"# Vue « {vue.get('title')} » du tableau Accueil (https://ha.jbil.org/dashboard-accueil/{VUE_ACTIONNEURS})\n"

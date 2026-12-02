@@ -6,6 +6,8 @@
 # texte = état du chauffage confirmé par le CYD (switch.chauffage : Marche / Arrêt / ?) ; clic → vue Actionneurs.
 # 29/11/2026 : graphiques de températures : + Cuisine (sensor.thcyd_temperature) dans « Températures intérieures » (titre
 # corrigé, « inérieures »), + Cour (sensor.thnomade_temperature) dans « Températures extérieures ».
+# 02/12/2026 : + carte « Poêle RDC » en bas (sensor.poele_rdc_etat, packages/poele_rdc.yaml : Éteint gris / Allumage rouge /
+# En marche orange / Extinction bleu, + puissance de la prise Eve).
 # À coller : ✏️ → vue Accueil → ⋮ → « Modifier en YAML » → tout remplacer.
 type: sections
 max_columns: 4
@@ -233,3 +235,18 @@ sections:
                   --chip-background: {{ 'rgba(76,175,80,0.2)' if is_state('binary_sensor.c3_chauffage_sdb', 'on') else ('rgba(229,115,115,0.2)' if is_state('binary_sensor.c3_chauffage_sdb', 'off') else 'rgba(158,158,158,0.2)') }};
                   --primary-text-color: {{ '#4caf50' if is_state('binary_sensor.c3_chauffage_sdb', 'on') else ('#e57373' if is_state('binary_sensor.c3_chauffage_sdb', 'off') else '#9e9e9e') }};
                 }
+      - type: custom:mushroom-template-card
+        entity: sensor.poele_rdc_etat
+        primary: Poêle RDC
+        secondary: "{{ states('sensor.poele_rdc_etat') if has_value('sensor.poele_rdc_etat') else 'Inconnu' }} · {{ states('sensor.eve_poele_puissance') | float(0) | round(0) | int }} W"
+        icon: "{{ state_attr('sensor.poele_rdc_etat', 'icon') or 'mdi:fireplace' }}"
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-state-icon {
+              color: {{ {'En marche': 'orange', 'Allumage': 'red', 'Extinction': 'dodgerblue', 'Éteint': 'grey'}.get(states('sensor.poele_rdc_etat'), 'grey') }} !important;
+            }
+            .shape {
+              background: none !important;
+            }

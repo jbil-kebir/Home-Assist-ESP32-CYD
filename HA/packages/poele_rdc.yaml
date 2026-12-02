@@ -1,0 +1,47 @@
+# ============================================================
+# PACKAGE : État du poêle à granulés RDC (salon)
+# Source : sensor.eve_poele_puissance (prise Eve, W)
+# Seuils déduits de HA/Data/history_poele_rdc.csv (26/11 → 02/12/2026, 7 375 mesures) :
+#   éteint (veille de l'électronique) 2,4 à 4,7 W ; en marche 13,7 à 68 W (pointe isolée 97 W) ;
+#   allumage (résistance) 225 à 300 W pendant 10 à 13 min. Aucune mesure entre 4,7 et 13,7 W.
+#   → < 10 W : Éteint ; 10 à 150 W : En marche ; > 150 W : Allumage.
+# Extinction (ventilateur au maximum) : 38 à 61 min toujours > 30 W (montée 33 → 42 W, puis palier stable 32-33 W),
+#   puis chute à 4 W. En marche, la puissance oscille entre ~20 W et 35-55 W et ne reste jamais plus de 9 min > 28 W.
+#   → > 28 W sans interruption depuis 15 min : Extinction (détectée ~15 min après son début).
+# Carte « Poêle RDC » en bas de la vue Accueil (vue-accueil.yaml).
+# ============================================================
+
+template:
+  - sensor:
+      - name: "Poêle RDC état"
+        unique_id: poele_rdc_etat
+        icon: >
+          {% set p = states('sensor.eve_poele_puissance') | float(0) %}
+          {% if p > 150 %}mdi:fire-alert
+          {% elif p > 10 and is_state('binary_sensor.poele_rdc_ventilation_prolongee', 'on') %}mdi:fan
+          {% elif p > 10 %}mdi:fireplace
+          {% else %}mdi:fireplace-off{% endif %}
+        state: >
+          {% set p = states('sensor.eve_poele_puissance') | float(0) %}
+          {% if p > 150 %}Allumage
+          {% elif p > 10 and is_state('binary_sensor.poele_rdc_ventilation_prolongee', 'on') %}Extinction
+          {% elif p > 10 %}En marche
+          {% else %}Éteint{% endif %}
+        availability: "{{ has_value('sensor.eve_poele_puissance') }}"
+
+  - binary_sensor:
+      # > 28 W (et < 150 W) sans interruption depuis 15 min : phase d'extinction
+      - name: "Poêle RDC ventilation prolongée"
+        unique_id: poele_rdc_ventilation_prolongee
+        icon: mdi:fan
+        state: >
+          {% set p = states('sensor.eve_poele_puissance') | float(0) %}
+          {{ 28 < p < 150 }}
+        delay_on: "00:15:00"
+        availability: "{{ has_value('sensor.eve_poele_puissance') }}"
+
+      - name: "Poêle RDC allumé"
+        unique_id: poele_rdc_allume
+        device_class: running
+        state: "{{ states('sensor.eve_poele_puissance') | float(0) > 10 }}"
+        availability: "{{ has_value('sensor.eve_poele_puissance') }}"

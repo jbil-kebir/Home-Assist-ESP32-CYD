@@ -1,0 +1,67 @@
+# Vue « Poêle » du tableau Accueil (02/12/2026), à coller dans l'éditeur YAML d'une nouvelle vue placée après « Chauffage RDC »
+# (aussi dans tableau-accueil-complet.yaml) : état du poêle RDC comme en page d'accueil (sensor.poele_rdc_etat,
+# packages/poele_rdc.yaml : Éteint gris / Allumage rouge / En marche orange / Extinction bleu, + puissance), puis bouton
+# de la prise Eve (switch.eve_energy_20ebo8301 : vert = sous tension, rouge = coupée ; confirmation à chaque appui,
+# avertissement si le poêle n'est pas éteint : couper la prise arrête aussi le ventilateur).
+type: sections
+max_columns: 4
+title: Poêle
+path: poele
+icon: mdi:fireplace
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Poêle RDC
+        heading_style: title
+        icon: mdi:fireplace
+      - type: custom:mushroom-template-card
+        entity: sensor.poele_rdc_etat
+        primary: Poêle RDC
+        secondary: "{{ states('sensor.poele_rdc_etat') if has_value('sensor.poele_rdc_etat') else 'Inconnu' }} · {{ states('sensor.eve_poele_puissance') | float(0) | round(0) | int }} W"
+        icon: "{{ state_attr('sensor.poele_rdc_etat', 'icon') or 'mdi:fireplace' }}"
+        tap_action:
+          action: more-info
+        card_mod:
+          style: |
+            ha-state-icon {
+              color: {{ {'En marche': 'orange', 'Allumage': 'red', 'Extinction': 'dodgerblue', 'Éteint': 'grey'}.get(states('sensor.poele_rdc_etat'), 'grey') }} !important;
+            }
+            .shape {
+              background: none !important;
+            }
+      - type: custom:button-card
+        entity: switch.eve_energy_20ebo8301
+        name: Prise poêle RDC
+        icon: mdi:fireplace
+        show_label: true
+        label: |
+          [[[
+            const e = states['sensor.poele_rdc_etat'];
+            const p = states['sensor.eve_poele_puissance'];
+            const w = p && !isNaN(parseFloat(p.state)) ? ` · ${Math.round(parseFloat(p.state))} W` : '';
+            return (e && e.state !== 'unavailable' && e.state !== 'unknown' ? e.state : 'Poêle ?') + w;
+          ]]]
+        tap_action:
+          action: toggle
+          confirmation:
+            text: |
+              [[[
+                if (!entity) return 'Prise switch.eve_energy_20ebo8301 introuvable dans HA.';
+                if (entity.state !== 'on') return 'Remettre la prise du poêle sous tension ?';
+                const e = states['sensor.poele_rdc_etat'];
+                const etat = e ? e.state : '?';
+                if (etat === 'Éteint') return 'Couper la prise du poêle ?';
+                return `⚠️ Le poêle n'est pas éteint (${etat}). Couper la prise arrête aussi le ventilateur : `
+                     + `éteindre d'abord le poêle et attendre la fin de l'extinction. Couper quand même ?`;
+              ]]]
+        styles:
+          card:
+          - height: 60px
+          - background: |
+              [[[const s = entity ? entity.state : ''; return s === 'on' ? 'rgba(0,200,0,0.2)' : s === 'off' ? 'rgba(200,0,0,0.2)' : 'rgba(128,128,128,0.2)']]]
+          icon:
+          - color: |
+              [[[const s = entity ? entity.state : ''; return s === 'on' ? 'green' : s === 'off' ? 'red' : 'grey']]]
+          label:
+          - font-size: 12px

@@ -1,7 +1,9 @@
-# Tableau « Accueil » COMPLET (7 vues) : export .storage/lovelace.dashboard_accueil du 12/11/2026
+# Tableau « Accueil » COMPLET (8 vues) : export .storage/lovelace.dashboard_accueil du 12/11/2026
 # + vue Chauffage RDC de vue-chauffage-rdc.yaml (23/11/2026, après Chaudière)
 # + vue Actionneurs de vue-actionneurs.yaml (carte Chauffage RdC, couleur de Lumière cave selon sensor.jncave_etat).
 # + 29/11/2026, vue Accueil : Cuisine (ThCYD) et Cour (ThNomade) dans les graphiques de températures.
+# + 02/12/2026, vue Accueil : carte « Poêle RDC » en bas (packages/poele_rdc.yaml)  ; nouvelle vue Poêle
+#   (vue-poele.yaml, après Chauffage RDC : état du poêle + bouton de la prise Eve).
 # Installation : tableau Accueil → ✏️ → ⋮ → « Éditeur de configuration brute » → tout remplacer par ce fichier.
 views:
 - type: sections
@@ -220,6 +222,21 @@ views:
               --chip-background: {{ 'rgba(76,175,80,0.2)' if is_state('binary_sensor.c3_chauffage_sdb', 'on') else ('rgba(229,115,115,0.2)' if is_state('binary_sensor.c3_chauffage_sdb', 'off') else 'rgba(158,158,158,0.2)') }};
               --primary-text-color: {{ '#4caf50' if is_state('binary_sensor.c3_chauffage_sdb', 'on') else ('#e57373' if is_state('binary_sensor.c3_chauffage_sdb', 'off') else '#9e9e9e') }};
             }
+    - type: custom:mushroom-template-card
+      entity: sensor.poele_rdc_etat
+      primary: Poêle RDC
+      secondary: "{{ states('sensor.poele_rdc_etat') if has_value('sensor.poele_rdc_etat') else 'Inconnu' }} · {{ states('sensor.eve_poele_puissance') | float(0) | round(0) | int }} W"
+      icon: "{{ state_attr('sensor.poele_rdc_etat', 'icon') or 'mdi:fireplace' }}"
+      tap_action:
+        action: more-info
+      card_mod:
+        style: |
+          ha-state-icon {
+            color: {{ {'En marche': 'orange', 'Allumage': 'red', 'Extinction': 'dodgerblue', 'Éteint': 'grey'}.get(states('sensor.poele_rdc_etat'), 'grey') }} !important;
+          }
+          .shape {
+            background: none !important;
+          }
   cards: []
 - type: sections
   max_columns: 4
@@ -816,6 +833,68 @@ views:
           show_header_toggle: false
   show_icon_and_title: true
   cards: []
+- type: sections
+  max_columns: 4
+  title: Poêle
+  path: poele
+  icon: mdi:fireplace
+  sections:
+    - type: grid
+      cards:
+        - type: heading
+          heading: Poêle RDC
+          heading_style: title
+          icon: mdi:fireplace
+        - type: custom:mushroom-template-card
+          entity: sensor.poele_rdc_etat
+          primary: Poêle RDC
+          secondary: "{{ states('sensor.poele_rdc_etat') if has_value('sensor.poele_rdc_etat') else 'Inconnu' }} · {{ states('sensor.eve_poele_puissance') | float(0) | round(0) | int }} W"
+          icon: "{{ state_attr('sensor.poele_rdc_etat', 'icon') or 'mdi:fireplace' }}"
+          tap_action:
+            action: more-info
+          card_mod:
+            style: |
+              ha-state-icon {
+                color: {{ {'En marche': 'orange', 'Allumage': 'red', 'Extinction': 'dodgerblue', 'Éteint': 'grey'}.get(states('sensor.poele_rdc_etat'), 'grey') }} !important;
+              }
+              .shape {
+                background: none !important;
+              }
+        - type: custom:button-card
+          entity: switch.eve_energy_20ebo8301
+          name: Prise poêle RDC
+          icon: mdi:fireplace
+          show_label: true
+          label: |
+            [[[
+              const e = states['sensor.poele_rdc_etat'];
+              const p = states['sensor.eve_poele_puissance'];
+              const w = p && !isNaN(parseFloat(p.state)) ? ` · ${Math.round(parseFloat(p.state))} W` : '';
+              return (e && e.state !== 'unavailable' && e.state !== 'unknown' ? e.state : 'Poêle ?') + w;
+            ]]]
+          tap_action:
+            action: toggle
+            confirmation:
+              text: |
+                [[[
+                  if (!entity) return 'Prise switch.eve_energy_20ebo8301 introuvable dans HA.';
+                  if (entity.state !== 'on') return 'Remettre la prise du poêle sous tension ?';
+                  const e = states['sensor.poele_rdc_etat'];
+                  const etat = e ? e.state : '?';
+                  if (etat === 'Éteint') return 'Couper la prise du poêle ?';
+                  return `⚠️ Le poêle n'est pas éteint (${etat}). Couper la prise arrête aussi le ventilateur : `
+                       + `éteindre d'abord le poêle et attendre la fin de l'extinction. Couper quand même ?`;
+                ]]]
+          styles:
+            card:
+            - height: 60px
+            - background: |
+                [[[const s = entity ? entity.state : ''; return s === 'on' ? 'rgba(0,200,0,0.2)' : s === 'off' ? 'rgba(200,0,0,0.2)' : 'rgba(128,128,128,0.2)']]]
+            icon:
+            - color: |
+                [[[const s = entity ? entity.state : ''; return s === 'on' ? 'green' : s === 'off' ? 'red' : 'grey']]]
+            label:
+            - font-size: 12px
 - type: sections
   max_columns: 4
   title: Graphs
