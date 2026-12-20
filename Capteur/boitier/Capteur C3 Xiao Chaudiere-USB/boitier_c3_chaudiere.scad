@@ -22,6 +22,7 @@
 //  2026-12-20 : INSERTS FILETÉS À CHAUD M3 (Ruthex RX-M3x5,7, trou Ø 4,0) dans les 4 plots de la carte (trou
 //  traversant plot + fond, plots 4 → 5 mm, LED bleue +1 mm pour rester à la même hauteur au-dessus de la carte) et en
 //  haut des 4 colonnes (vis du couvercle), à la place des avant-trous taraudés dans le PETG.
+//  2026-12-20 : fenêtre des fils du TCS34725 à haut en pente à 45° (surplomb flottant signalé par le trancheur).
 //
 //  Réglages : menu Fenêtre > Customizer. Fiche : Capteur/boitier/Capteur C3 Xiao Chaudiere-USB/Boîtier Capteur C3 Xiao Chaudiere-USB.md
 // =============================================================================
@@ -217,7 +218,14 @@ module boite() {
             translate([0, 0, tcs_bossage[1] - tcs_ecrou[1]]) rotate(30)
                 cylinder(d = (tcs_ecrou[0] + 0.3) / cos(30), h = tcs_ecrou[1] + 1, $fn = 6);
         }
-        translate([tcs_x - tcs_fenetre[0] / 2, -paroi - 1, tcs_fenetre_z - tcs_fenetre[1] / 2]) cube([tcs_fenetre[0], paroi + 2, tcs_fenetre[1]]);
+        // fenêtre des fils : haut en pente à 45° des deux bords vers la rainure (2026-12-20), plus de surplomb à
+        // l'impression (avant : haut plat, 2 bouts de paroi de 8,5 mm en porte-à-faux) ; reste cachée par le module
+        translate([0, 1, 0]) rotate([90, 0, 0]) linear_extrude(paroi + 2) polygon([
+            [tcs_x - tcs_fenetre[0] / 2, tcs_fenetre_z - tcs_fenetre[1] / 2],
+            [tcs_x + tcs_fenetre[0] / 2, tcs_fenetre_z - tcs_fenetre[1] / 2],
+            [tcs_x + tcs_fenetre[0] / 2, tcs_fenetre_z + tcs_fenetre[1] / 2],
+            [tcs_x, tcs_fenetre_z + tcs_fenetre[1] / 2 + tcs_fenetre[0] / 2],
+            [tcs_x - tcs_fenetre[0] / 2, tcs_fenetre_z + tcs_fenetre[1] / 2]]);
         // rainure des fils : de la fenêtre jusqu'au haut de la paroi (ouverte côté couvercle)
         translate([tcs_x - tcs_rainure / 2, -paroi - 1, tcs_fenetre_z]) cube([tcs_rainure, paroi + 2, H + 1 - tcs_fenetre_z]);
         // trous des inserts des vis du couvercle (borgnes, en haut des colonnes)

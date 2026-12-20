@@ -1,7 +1,7 @@
 # Capteur C3 Xiao, configuration Chaudière (ThSdb, USB) — Boîtier
 
 Version du 2026-11-29 (oreilles du bas déplacées sur les côtés). **Révisée le 2026-12-20 : inserts filetés à chaud M3**
-(plots de la carte, colonnes du couvercle), plots de 5 mm, LED bleue 1 mm plus haut, fente USB-C 1 mm plus haut.
+(plots de la carte, colonnes du couvercle), plots de 5 mm, LED bleue 1 mm plus haut, fente USB-C 1 mm plus haut ; fenêtre des fils du TCS34725 à haut en pente à 45° (plus de surplomb à l'impression).
 Positions des composants revérifiées le 2026-12-20 par rapport à la carte C3 (projet EasyEDA du 14/11). **État : prêt à imprimer.** Boîtier du capteur chaudière ThSdb monté sur la carte
 **Capteur C3 Xiao** (46 × 65, `../../pcb/Capteur C3 Xiao/CapteurC3Xiao.md`, configuration Chaudière : XIAO ESP32-C3,
 DHT20, TCS34725, LED bleue, alimentation par l'USB-C du XIAO).
@@ -94,7 +94,9 @@ intérieur.
   amener le capteur à 15 mm du coffrage, face à la LED du voyant).
 - 2 trous Ø 2,4 à X = 21 et 36 mm, Z = 17 mm ; **écrous M2** dans 2 logements hexagonaux creusés dans des bossages
   intérieurs, **vis M2 × 8** vissées de l'extérieur.
-- **Fenêtre des fils** 19 × 3 mm sur la rangée de broches, cachée par le module (entaille de 0,5 mm dans le fond).
+- **Fenêtre des fils** 19 mm de large sur la rangée de broches, cachée par le module (entaille de 0,5 mm dans le fond) :
+  3 mm de haut sur les bords, puis haut en **pente à 45°** vers la rainure (Z ≈ 11 au milieu), pour s'imprimer sans
+  surplomb (2026-12-20 ; avant, haut plat : 2 bouts de paroi de 8,5 mm en porte-à-faux, signalés par le trancheur).
 - **Rainure de 2 mm** au milieu (X = 28,5), de la fenêtre jusqu'au haut de la paroi, entre les 2 bossages des écrous :
   le câble, soudé au module et terminé par sa fiche JST, s'y glisse fil par fil par le haut, couvercle ouvert ; le
   module se démonte sans dessouder (2026-11-29). Au-dessus du module (Z = 19 à 28), la rainure reste visible.
@@ -133,7 +135,8 @@ intérieur.
 
 ## 4. Montage
 
-1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
+1. Imprimer la boîte et le couvercle (PETG, 240 °C, débit 0,95, Z offset +0,085 à l'écran de l'imprimante, remplissage
+   15 %, 2 parois, sans support ; validé le 2026-12-20).
 2. **Poser les 8 inserts filetés M3** (Ruthex RX-M3x5,7), boîtier vide, juste après l'impression : amorcer chaque insert
    au tournevis dans son trou Ø 4,0, puis l'enfoncer au fer à souder jusqu'au ras de la surface, bien droit : 4 dans
    les plots de la carte et 4 en haut des colonnes (couvercle), tous par le haut. **Vis à tête cruciforme partout** (le
