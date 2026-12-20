@@ -425,7 +425,7 @@
 #define NVS_NAME_SPACE "ThCh1er"
 
 // Version du logiciel
-#define VERSION "5.4"
+#define VERSION "5.5"
 // Page Web (5.3) : signe ajouté au libellé des réglages qui ne s'appliquent pas à chaud. À tenir en accord avec
 // reglagesRedemarrage() / reglagesConnexion() de chaque classe, qui décident réellement (MyWebServer::handleSave)
 #define MARQUE_REDEMARRAGE "<span class=\"mq-r\" title=\"Modification appliquée après un redémarrage\"> ↻</span>"

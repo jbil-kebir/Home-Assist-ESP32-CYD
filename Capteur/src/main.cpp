@@ -160,14 +160,16 @@ int publieMesureLora(const char* payload) {
 // maison, voir plus bas) ; étapes envoyées par LoRa au relais (trame « home/ota/<nom> … »).
 // 5.0 : commande OTA et point d'accès de secours « <nom>-MAJ » supprimés (remplacés par le mode maintenance).
 #if defined(_LORA_P2P_MODE_) && !defined(_WIFI_MODE_)
-static WebServer* spServeurOta = nullptr;   // Serveur Web de la mise à jour (nœud LoRa en maintenance)
+// 5.5 : la maintenance LoRa sert aussi la page de configuration (réglages du nœud et des capteurs, calibre des piles...)
+// et le journal, comme un nœud Wi-Fi : un seul serveur sur le port 80, /update ajouté à celui de la page
+static MyWebServer* spServeurOta = nullptr;   // Serveur Web : page de configuration + /update (nœud LoRa en maintenance)
 
-// Serveur Web /update et ArduinoOTA, sur le Wi-Fi de la maison
+// Page de configuration, /update et ArduinoOTA, sur le Wi-Fi de la maison
 static void demarreServeurOta() {
   if (spServeurOta != nullptr) return;
-  spServeurOta = new WebServer(80);
-  gOta.ajoutePagesWeb(*spServeurOta);
-  spServeurOta->begin();
+  spServeurOta = new MyWebServer(config);
+  spServeurOta->setup();
+  gOta.ajoutePagesWeb(spServeurOta->serveur());
   gOta.demarreArduinoOta();
 }
 #endif
@@ -368,7 +370,7 @@ static void suitMaintenanceLora() {
     return;
   }
   // MNT_ACTIVE
-  if (spServeurOta != nullptr) spServeurOta->handleClient();
+  if (spServeurOta != nullptr) spServeurOta->loop();
   if (millis() - sulDernierePresenceMnt >= MAINTENANCE_PRESENCE_LORA_S * 1000UL && !mLoraRxTx.emissionEnCours()) {
     sulDernierePresenceMnt = millis();
     mLoraRxTx.sendPacket((config.topic_config_state + " " + config.nomEquipement + " EVEIL").c_str());

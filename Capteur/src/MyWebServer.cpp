@@ -56,18 +56,19 @@ void MyWebServer::handleRoot() {
       "<p class=\"legende\">" LEGENDE_MARQUES "</p>";
 
   // === WiFi (2 colonnes) ===
-  html +=  "<h2>WiFi</h2>"
-        "<div class=\"device-grid\">";
-      for(int i=0; i<MAX_WIFI_NETS; i++) {
-        html +=  mWifi[i].getHTML(i);
-      }
-
-
-  html +=  "</div>";
+  // 5.5 : absent sur un nœud LoRa seul (mWifi nul) : en maintenance, il prend le Wi-Fi de la maison fixé à la compilation
+  if (mWifi != nullptr) {
+    html +=  "<h2>WiFi</h2>"
+          "<div class=\"device-grid\">";
+    for(int i=0; i<MAX_WIFI_NETS; i++) {
+      html +=  mWifi[i].getHTML(i);
+    }
+    html +=  "</div>";
+  }
 
   // === MQTT (2 colonnes) ===
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  html += mqtt.getHTML();
+  if (mMqtt != nullptr) html += mMqtt->getHTML();
   #endif
 
   // === PRÉFIXE DOMOTIQUE ===
@@ -137,7 +138,7 @@ struct EmpreintesReglages { String sWifi, sNoeud, sMqtt; };
 
 static EmpreintesReglages empreintesReglages(CConfig& config, CWifi* mWifi) {
   EmpreintesReglages e;
-  for (int i = 0; i < MAX_WIFI_NETS; i++) e.sWifi += mWifi[i].reglagesRedemarrage() + "\x1e";
+  if (mWifi != nullptr) for (int i = 0; i < MAX_WIFI_NETS; i++) e.sWifi += mWifi[i].reglagesRedemarrage() + "\x1e";
   e.sNoeud = config.reglagesRedemarrage() + "\x1e";
   #ifdef CAPTEUR_DS18B20
   if (config.ds18b20 != nullptr) e.sNoeud += config.ds18b20->reglagesRedemarrage() + "\x1e";
@@ -188,14 +189,14 @@ void MyWebServer::handleReboot() {
 void MyWebServer::handleSave() {
   EmpreintesReglages avant = empreintesReglages(config, mWifi);
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  avant.sMqtt += "\x1e" + mqtt.reglagesConnexion();
+  if (mMqtt != nullptr) avant.sMqtt += "\x1e" + mMqtt->reglagesConnexion();
   #endif
 
   // === PARAMÈTRES CLASSIQUES ===
   config.loadFromWebServer(server);
 
   // === PARAMÈTRES WIFI ===
-  for(int i=0; i<MAX_WIFI_NETS;i++) {
+  if (mWifi != nullptr) for(int i=0; i<MAX_WIFI_NETS;i++) {
     mWifi[i].loadFromWebServer(server);
     Serial.println("MyWebServer::handleSave() - mWifi[" + String(i) + "].print();");
     mWifi[i].print();
@@ -203,7 +204,7 @@ void MyWebServer::handleSave() {
   
   // === PARAMÈTRES MQTT ===
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  mqtt.loadFromWebServer(server);
+  if (mMqtt != nullptr) mMqtt->loadFromWebServer(server);
   #endif
 
   #ifdef CAPTEUR_DS18B20
@@ -237,12 +238,12 @@ void MyWebServer::handleSave() {
   // === SAUVEGARDE DES PARAMETRES GENERAUX ===
   config.saveToNVS();
   // === SAUVEGARDE DES PARAMETRES WIFI ===
-  for(int i=0; i<MAX_WIFI_NETS;i++) {
+  if (mWifi != nullptr) for(int i=0; i<MAX_WIFI_NETS;i++) {
     mWifi[i].saveToNVS();
   }
   // === SAUVEGARDE DES PARAMETRES MQTT ===
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  mqtt.saveToNVS();
+  if (mMqtt != nullptr) mMqtt->saveToNVS();
   #endif
   
   // === SAUVEGARDE DU THERMOMETRE LOCAL ===
@@ -277,7 +278,7 @@ void MyWebServer::handleSave() {
   // 5.3 : redémarrage seulement si un réglage qui l'exige a changé ; sinon reconnexion MQTT ou rien (appliqué à chaud)
   EmpreintesReglages apres = empreintesReglages(config, mWifi);
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  apres.sMqtt += "\x1e" + mqtt.reglagesConnexion();
+  if (mMqtt != nullptr) apres.sMqtt += "\x1e" + mMqtt->reglagesConnexion();
   #endif
   String sRaison = (apres.sWifi != avant.sWifi) ? "Wi-Fi modifié"
                  : (apres.sNoeud != avant.sNoeud) ? "topic, broche ou capteur modifié" : "";
@@ -289,9 +290,9 @@ void MyWebServer::handleSave() {
   }
   String sMessage = "Enregistré, appliqué sans redémarrage";
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  if (apres.sMqtt != avant.sMqtt) {
+  if (mMqtt != nullptr && apres.sMqtt != avant.sMqtt) {
     sMessage = "Enregistré, reconnexion MQTT";
-    mqtt.reconnecteNouveauxReglages();
+    mMqtt->reconnecteNouveauxReglages();
   }
   #endif
   Serial.println("MyWebServer::handleSave() - " + sMessage);
@@ -406,4 +407,4 @@ void MyWebServer::setup() {
 
 void MyWebServer::loop() {
   server.handleClient();
-}
+}

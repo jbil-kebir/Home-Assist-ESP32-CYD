@@ -15,8 +15,9 @@ class MyWebServer {
 private:
   WebServer server;
   CConfig& config;
+  // 5.5 : nuls pour un nœud LoRa seul en maintenance (pas de Wi-Fi configurable ni de MQTT) : sections absentes de la page
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  CMqtt&  mqtt;
+  CMqtt*  mMqtt = nullptr;
   #endif
   CWifi *mWifi = nullptr;
 
@@ -30,10 +31,12 @@ private:
 
 public:
   #ifndef __DESACTIVE_ENVOI_MQTT__
-  MyWebServer(CConfig& cfg, CMqtt& mq, CWifi *wifi) : server(80), config(cfg), mqtt(mq), mWifi(wifi) {}
+  MyWebServer(CConfig& cfg, CMqtt& mq, CWifi *wifi) : server(80), config(cfg), mMqtt(&mq), mWifi(wifi) {}
   #else
   MyWebServer(CConfig& cfg, CWifi *wifi) : server(80), config(cfg), mWifi(wifi) {}
   #endif
+  // 5.5 : nœud LoRa seul en maintenance : page de configuration des réglages du nœud et des capteurs (sans Wi-Fi ni MQTT)
+  explicit MyWebServer(CConfig& cfg) : server(80), config(cfg) {}
   
   void setup();
   void loop();
