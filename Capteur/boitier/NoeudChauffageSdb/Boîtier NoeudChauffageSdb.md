@@ -4,7 +4,7 @@ Version du 2026-10-24. **État : premier tracé, d'après la carte routée (`../
 § 8) ; pas encore imprimé.**
 
 Source OpenSCAD commentée : `boitier_noeud.scad` (réglages dans Fenêtre > Customizer). Pièces à imprimer :
-`noeud_boite.stl` et `noeud_couvercle.stl` (PETG opaque). Aperçus : `apercu_eclate.png`, `apercu_coupe.png`,
+`A_CONVERTIR_INSERTS_noeud_boite.stl` et `A_CONVERTIR_INSERTS_noeud_couvercle.stl` (PETG opaque). Aperçus : `apercu_eclate.png`, `apercu_coupe.png`,
 `apercu_dessus.png`.
 
 ## 1. Besoins (décidés le 2026-10-24)
@@ -122,14 +122,15 @@ intérieur.
 ## 4. Montage
 
 1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
-2. Souder D6 et D7 sur la carte avec 16,4 mm de patte (cale).
-3. Visser le boîtier au mur (4 vis à bois Ø 4).
-4. Visser la carte sur les plots (4 vis M3 × 6).
-5. Coller l'antenne contre la paroi basse (appui dessous), brancher son câble sur le XIAO.
-6. Couvercle : visser le micro (2 vis M2 × 6, rondelle de mousse autour de la capsule), passer et coller les 2 LED IR.
-7. Brancher les fiches du micro (J5) et des LED IR (J6).
-8. Poser le câble USB 5 V dans la fente, sur le pont, le serrer avec le collier, le visser dans J1 (+ à droite).
-9. Brancher le câble USB-C si besoin, fermer le couvercle (4 vis M3 × 8) en guidant D6 / D7 dans leurs tubes.
+2. **Pré-tarauder, boîtier vide**, juste après l'impression et avant de monter quoi que ce soit (le tournevis glisse, la place manque une fois l'interrupteur et la carte en place, et c'est difficile avec des gants) : visser puis dévisser une vis de la bonne longueur dans les 4 plots de la carte, les 4 colonnes du couvercle (par le haut) et les 2 plots M2 du micro sous le couvercle. **Vis à tête cruciforme partout** (le tournevis glisse moins).
+3. Souder D6 et D7 sur la carte avec 16,4 mm de patte (cale).
+4. Visser le boîtier au mur (4 vis à bois Ø 4).
+5. Visser la carte sur les plots (4 vis M3 × 6).
+6. Coller l'antenne contre la paroi basse (appui dessous), brancher son câble sur le XIAO.
+7. Couvercle : visser le micro (2 vis M2 × 6, rondelle de mousse autour de la capsule), passer et coller les 2 LED IR.
+8. Brancher les fiches du micro (J5) et des LED IR (J6).
+9. Poser le câble USB 5 V dans la fente, sur le pont, le serrer avec le collier, le visser dans J1 (+ à droite).
+10. Brancher le câble USB-C si besoin, fermer le couvercle (4 vis M3 × 8) en guidant D6 / D7 dans leurs tubes.
 
 ## 5. À vérifier avant impression
 

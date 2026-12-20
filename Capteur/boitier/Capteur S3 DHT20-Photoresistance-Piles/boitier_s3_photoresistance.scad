@@ -23,6 +23,12 @@
 //  J3 (piles) / J4 (interrupteur) / J5 (flotteur, non monté ici) en BAS, J1 (DHT20) à DROITE, XIAO en haut à gauche. Les positions des composants sont celles du PCB (repère EasyEDA, mm) ; bp() les passe dans le boîtier.
 //  Pas de fente USB : on ouvre le couvercle pour programmer (interrupteur sur ARRÊT avant de brancher l'USB).
 //
+//  2026-12-19 : INSERTS FILETÉS À CHAUD M3 (Ruthex RX-M3x5,7, trou Ø 4,0) dans les 4 plots de la carte (trou
+//  traversant plot + fond, plots 4 → 5 mm), en haut et en bas des 4 colonnes (couvercle, socle) et dans le bossage
+//  DROIT du support de piles (4 mm, posé par-dessous) ; le bossage GAUCHE (sous la carte) reste pré-taraudé.
+//  Intérieur 33 → 34 mm (carte 1 mm plus haute, même marge sous le couvercle) ; interrupteur, photorésistance et
+//  DHT20 montés de 1 mm.
+//
 //  Réglages : menu Fenêtre > Customizer. Fiche : Capteur/boitier/Capteur S3 DHT20-Photoresistance-Piles/Boîtier Capteur S3 DHT20-Photoresistance-Piles.md
 // =============================================================================
 
@@ -32,7 +38,7 @@ piece = "eclate"; // [ensemble, eclate, coupe, boite, couvercle, socle, trappe]
 
 /* [Boîte (en haut)] */
 // Intérieur : longueur (X), largeur (Y), hauteur (Z, du fond intérieur au dessous du couvercle)
-interieur = [64, 83, 33];
+interieur = [64, 83, 34];
 paroi = 2;
 fond = 2;
 couvercle_epaisseur = 2;
@@ -45,10 +51,17 @@ carte_position = [2, 15];
 // Trous M3 de la carte (symétriques : la rotation de 180° ne les change pas)
 carte_trous = [[3.5, 3.5], [42.5, 3.5], [3.5, 61.5], [42.5, 61.5]];
 plot_diametre = 7;
-plot_hauteur = 4;
-// Avant-trou pour une vis M3 vissée dans le PETG
+// 5 mm : avec le fond (2), 7 mm pour l'insert (6,7 mini) ; vis de la carte M3 × 8 + rondelle 0,6 (5,8 mm dans
+// l'insert, rien ne sort sous le fond, où le support de piles est plaqué)
+plot_hauteur = 5;
+// Avant-trou pour une vis M3 vissée dans le PETG (bossage gauche du support de piles seulement)
 vis_pilote = 2.5;
-vis_profondeur = 6;
+
+/* [Inserts filetés M3 (Ruthex RX-M3x5,7)] */
+// Trou dessiné 4,0 (plaquette d'essai du 16/12 : amorcer au tournevis puis enfoncer au fer) ; profondeur des trous
+// borgnes des colonnes
+insert_trou = 4.0;
+insert_profondeur = 8;
 
 /* [XIAO S3 + Wio (A1)] */
 // Position PCB du centre du XIAO ; prise USB-C et dessus du Wio au-dessus de la carte (estimés, à mesurer)
@@ -62,8 +75,12 @@ xiao_dessus = 25;
 // vers la paroi droite ; R6 10 kΩ est sur la carte). Centre du trou (Y, Z) : Y = milieu de J6 (PCB 4,1 ; 37,5),
 // Z ≈ hauteur des vis de J6 ; Ø du trou, tube (Ø ext., longueur). Révision du 2026-11-28 (avant : paroi basse X 14,5).
 photo_y = 42.5;
-photo_hauteur = 10;
-photo_trou = 5.2;
+// 2026-12-19 : tête réelle 4,9 × 4,2 (disque à deux méplats, bouts arrondis) → trou de même forme, côté long
+// HORIZONTAL (les 2 pattes côte à côte en Y, en face des 2 places de J6) ; Z : milieu des trous de fil du KF301
+// ≈ 3,8 au-dessus de la carte (photo cotée, Composants\Connectique\Borniers KF301-2P)
+photo_hauteur = 10.5;
+// Trou : longueur (Y, = Ø des bouts arrondis), hauteur entre méplats (Z)
+photo_trou = [5.3, 4.6];
 photo_tube = [8, 6];
 // Nervure sous le tube jusqu'au fond (impression sans support) : largeur
 photo_nervure = 3;
@@ -71,7 +88,7 @@ photo_nervure = 3;
 /* [Interrupteur MTS-102 (paroi basse)] */
 // Trou Ø 6,2 ; corps 12,9 × 7,9, ≈ 18 mm derrière la paroi avec les cosses : au-dessus des borniers et de la fiche J4
 interrupteur_x = 30;
-interrupteur_hauteur = 25;
+interrupteur_hauteur = 26;
 interrupteur_trou = 6.2;
 
 /* [DHT20 (sur la paroi haute, dehors)] */
@@ -79,7 +96,7 @@ interrupteur_trou = 6.2;
 // de 7) ; trou M3 à 6,5 mm du bord côté broches ; trou du câble sous la pointe des broches (rebouché au montage).
 // Bord côté broches (X) ; hauteur du centre (Z)
 dht_broches_x = 50;
-dht_hauteur = 16.5;
+dht_hauteur = 17;
 dht_module = [28.5, 13];
 dht_trou_broches = 6.5;
 dht_broches = 7;
@@ -105,10 +122,12 @@ appui = [1, 1];
 piles = [62, 57.2, 16.5];
 piles_coin = [1, 14];
 piles_entraxe = 44;
-// Bossages côté carte (vis M3 × 5 vissée par en dessous, depuis l'intérieur du support) : Ø, hauteur ; 2 mm
-// seulement : les soudures de C7 (flotteur) descendent sous la carte juste au-dessus du bossage gauche
+// Bossages côté carte (vis M3 × 5 vissée par en dessous, depuis l'intérieur du support) : Ø, hauteur ; le GAUCHE
+// (sous la carte) reste à 2 mm et pré-taraudé (avant-trou sur piles_vis_profondeur depuis le dessous du fond) ;
+// le DROIT (hors de la carte) reçoit un insert posé par-dessous : hauteur piles_bossage_insert, trou traversant
 piles_bossage = [7, 2];
 piles_vis_profondeur = 4;
+piles_bossage_insert = 4;
 // Trou des fils des piles dans le fond, sous J3 (X × Y) : coin bas gauche
 fils_trou = [8, 8];
 fils_trou_coin = [52, 3];
@@ -119,6 +138,8 @@ fils_trou_coin = [52, 3];
 socle_jeu = 1;
 trappe_epaisseur = 2;
 trappe_jeu = 0.3;
+// Jeu en hauteur de la trappe, dessous (rebords) et dessus (appuis) : 0,1 trop serré en PETG (essai ThCour 13/12)
+trappe_jeu_hauteur = 0.2;
 rebord_trappe = [1.5, 1.5, 6];
 trappe_appui = 1.5;
 // Cran : bossette sous la trappe (hauteur, largeur) qui tombe dans une rainure du rebord droit, à cran_x du bout
@@ -132,11 +153,10 @@ stries_profondeur = 0.6;
 socle_lamage = [6.5, 3.5];
 
 /* [Vis du couvercle et du socle] */
-// Colonnes aux 4 coins, À L'EXTÉRIEUR de l'intérieur
+// Colonnes aux 4 coins, À L'EXTÉRIEUR de l'intérieur (inserts en haut et en bas) ; passage des vis dans couvercle et socle
 colonne_diametre = 7;
 colonne_decalage = 2.5;
 vis_passage = 3.4;
-vis_colonne_profondeur = 10;
 
 /* [Couvercle] */
 rebord_hauteur = 1.5;
@@ -158,7 +178,7 @@ z_socle = -fond;
 // Trappe : dessus, dessous ; rebords dessous ; bas du socle
 trappe_haut = z_socle - piles[2] - socle_jeu;
 trappe_bas = trappe_haut - trappe_epaisseur;
-z_bas = trappe_bas - 0.1 - rebord_trappe[0];
+z_bas = trappe_bas - trappe_jeu_hauteur - rebord_trappe[0];
 // DHT20 : trou M3, trou du câble
 dht_trou_x = dht_broches_x - dht_trou_broches;
 dht_cable_x = dht_broches_x + dht_broches;
@@ -170,6 +190,9 @@ module contour() {
         for (c = colonnes) translate(c) circle(d = colonne_diametre);
     }
 }
+
+// Forme de la tête de la photorésistance (plan Y-Z, centrée) : disque de Ø d[0] coupé par deux méplats à d[1]
+module forme_photo(d) { intersection() { circle(d = d[0]); square([d[0] + 1, d[1]], center = true); } }
 
 // Tube de la photorésistance contre la paroi droite, posé sur une nervure (percé avec le trou, dans boite_complete())
 module tube_photoresistance() {
@@ -190,30 +213,29 @@ module boite() {
         translate([dht_trou_x, W - 1, dht_hauteur]) rotate([-90, 0, 0]) cylinder(d = dht_trou, h = paroi + 2);
         translate([dht_cable_x, W - 1, dht_hauteur]) rotate([-90, 0, 0]) cylinder(d = dht_cable_trou, h = paroi + 2);
         translate([dht_cable_x - dht_rainure / 2, W - 1, dht_hauteur]) cube([dht_rainure, paroi + 2, H + 1 - dht_hauteur]);   // rainure du câble
-        // avant-trous des vis : couvercle en haut, socle en bas
+        // trous des inserts des colonnes (borgnes) : couvercle en haut, socle en bas
         for (c = colonnes) {
-            translate([c[0], c[1], H - vis_colonne_profondeur]) cylinder(d = vis_pilote, h = vis_colonne_profondeur + 1);
-            translate([c[0], c[1], -fond - 1]) cylinder(d = vis_pilote, h = vis_colonne_profondeur + 1);
+            translate([c[0], c[1], H - insert_profondeur]) cylinder(d = insert_trou, h = insert_profondeur + 1);
+            translate([c[0], c[1], -fond - 1]) cylinder(d = insert_trou, h = insert_profondeur + 1);
         }
     }
-    // plots de la carte
-    for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], 0]) difference() {
-        cylinder(d = plot_diametre, h = plot_hauteur);
-        translate([0, 0, plot_hauteur - vis_profondeur]) cylinder(d = vis_pilote, h = vis_profondeur + 1);
-    }
-    // bossages des vis du support de piles (vissées par en dessous, à travers le fond)
-    for (t = piles_trous) translate([t[0], t[1], 0]) difference() {
-        cylinder(d = piles_bossage[0], h = piles_bossage[1]);
-        translate([0, 0, -fond - 1]) cylinder(d = vis_pilote, h = fond + 1 + piles_vis_profondeur - fond);
-    }
+    // plots de la carte, percés avec le fond dans boite_complete()
+    for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], 0]) cylinder(d = plot_diametre, h = plot_hauteur);
+    // bossages des vis du support de piles : gauche bas (pré-taraudé), droit haut (insert), percés dans boite_complete()
+    for (i = [0, 1]) translate([piles_trous[i][0], piles_trous[i][1], 0])
+        cylinder(d = piles_bossage[0], h = i == 1 ? piles_bossage_insert : piles_bossage[1]);
     // appuis sous le bord bas des antennes
     translate([antenne_x, W - appui[0], antenne_bas - appui[1]]) cube([antenne[0], appui[0], appui[1]]);
     translate([0, antenne_lora_y, antenne_lora_bas - appui[1]]) cube([appui[0], antenne_lora[0], appui[1]]);
 }
 
-// avant-trous des vis du support traversant le fond (hors des bossages)
+// Trous à travers le fond : inserts des plots de la carte (traversants, plot + fond = 7), bossage gauche du support
+// (avant-trou), bossage droit (insert, traversant)
 module trous_vis_piles() {
-    for (t = piles_trous) translate([t[0], t[1], -fond - 1]) cylinder(d = vis_pilote, h = fond + 1);
+    for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], -fond - 0.01])
+        cylinder(d = insert_trou, h = fond + plot_hauteur + 0.02);
+    translate([piles_trous[0][0], piles_trous[0][1], -fond - 0.01]) cylinder(d = vis_pilote, h = piles_vis_profondeur + 0.01);
+    translate([piles_trous[1][0], piles_trous[1][1], -fond - 0.01]) cylinder(d = insert_trou, h = fond + piles_bossage_insert + 0.02);
 }
 
 module couvercle() {   // dessiné en place (dessous à Z = H) ; à imprimer retourné, face extérieure sur le plateau
@@ -233,8 +255,8 @@ module couvercle() {   // dessiné en place (dessous à Z = H) ; à imprimer ret
 // dessus (il s'imprime socle retourné, rebords sur le plateau)
 module appui_trappe(y0, s) {
     hull() {
-        translate([0, s > 0 ? y0 : y0 - trappe_appui, trappe_haut + 0.1]) cube([L, trappe_appui, 0.8]);
-        translate([0, s > 0 ? y0 : y0 - 0.01, trappe_haut + 0.1 + 0.8 + trappe_appui]) cube([L, 0.01, 0.01]);
+        translate([0, s > 0 ? y0 : y0 - trappe_appui, trappe_haut + trappe_jeu_hauteur]) cube([L, trappe_appui, 0.8]);
+        translate([0, s > 0 ? y0 : y0 - 0.01, trappe_haut + trappe_jeu_hauteur + 0.8 + trappe_appui]) cube([L, 0.01, 0.01]);
     }
 }
 
@@ -299,7 +321,7 @@ module composants() {
     for (x = [9.5, 13, 16.5, 20]) piece_pcb([x, 31], [2, 2, 8], "red");         // TP1–TP4
     // photorésistance : tête Ø 5 au ras du trou (dehors), pattes jusqu'au bornier J6
     translate([L + paroi, photo_y, photo_hauteur]) rotate([0, -90, 0]) {
-        color("orangered") cylinder(d = 5, h = 2.2);
+        color("orangered") rotate([0, 0, 90]) linear_extrude(2.2) forme_photo([4.9, 4.2]);
         color("silver") for (s = [-1, 1]) translate([0, s * 1.7, 0]) cylinder(d = 0.5, h = paroi + photo_tube[1] + 13);
     }
     // interrupteur : corps derrière la paroi basse, levier dehors
@@ -329,7 +351,7 @@ module boite_complete() {
         union() { boite(); tube_photoresistance(); }
         trous_vis_piles();
         // trou de la photorésistance à travers la paroi droite et le tube
-        translate([L - photo_tube[1] - 1, photo_y, photo_hauteur]) rotate([0, 90, 0]) cylinder(d = photo_trou, h = paroi + photo_tube[1] + 2);
+        translate([L - photo_tube[1] - 1, photo_y, photo_hauteur]) rotate([0, 90, 0]) rotate([0, 0, 90]) linear_extrude(paroi + photo_tube[1] + 2) forme_photo(photo_trou);
     }
 }
 

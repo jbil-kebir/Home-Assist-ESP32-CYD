@@ -101,6 +101,8 @@ fils_trou_coin = [52, 3];
 socle_jeu = 1;
 trappe_epaisseur = 2;
 trappe_jeu = 0.3;
+// Jeu en hauteur de la trappe, dessous (rebords) et dessus (appuis) : 0,1 trop serré en PETG (essai ThCour 13/12)
+trappe_jeu_hauteur = 0.2;
 rebord_trappe = [1.5, 1.5, 6];
 trappe_appui = 1.5;
 // Cran : bossette sous la trappe (hauteur, largeur) qui tombe dans une rainure du rebord droit, à cran_x du bout
@@ -140,7 +142,7 @@ z_socle = -fond;
 // Trappe : dessus, dessous ; rebords dessous ; bas du socle
 trappe_haut = z_socle - piles[2] - socle_jeu;
 trappe_bas = trappe_haut - trappe_epaisseur;
-z_bas = trappe_bas - 0.1 - rebord_trappe[0];
+z_bas = trappe_bas - trappe_jeu_hauteur - rebord_trappe[0];
 // DHT20 : trou M3, trou du câble
 dht_trou_x = dht_broches_x - dht_trou_broches;
 dht_cable_x = dht_broches_x + dht_broches;
@@ -208,8 +210,8 @@ module couvercle() {   // dessiné en place (dessous à Z = H) ; à imprimer ret
 // dessus (il s'imprime socle retourné, rebords sur le plateau)
 module appui_trappe(y0, s) {
     hull() {
-        translate([0, s > 0 ? y0 : y0 - trappe_appui, trappe_haut + 0.1]) cube([L, trappe_appui, 0.8]);
-        translate([0, s > 0 ? y0 : y0 - 0.01, trappe_haut + 0.1 + 0.8 + trappe_appui]) cube([L, 0.01, 0.01]);
+        translate([0, s > 0 ? y0 : y0 - trappe_appui, trappe_haut + trappe_jeu_hauteur]) cube([L, trappe_appui, 0.8]);
+        translate([0, s > 0 ? y0 : y0 - 0.01, trappe_haut + trappe_jeu_hauteur + 0.8 + trappe_appui]) cube([L, 0.01, 0.01]);
     }
 }
 

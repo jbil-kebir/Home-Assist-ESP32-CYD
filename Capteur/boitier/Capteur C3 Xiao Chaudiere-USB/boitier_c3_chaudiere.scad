@@ -5,9 +5,9 @@
 //  dessiné pour l'ancienne carte 46 × 41 (XIAO S3 + Wio) : mêmes principes.
 // -----------------------------------------------------------------------------
 //  Pièces :
-//    - BOÎTE (PETG) : fond + parois, 4 plots de la carte, fente de la prise USB-C et trou de la LED bleue (paroi
+//    - BOÎTE (PETG) : fond + parois, 4 plots de la carte (inserts M3), fente de la prise USB-C et trou de la LED bleue (paroi
 //      gauche), fixation du TCS34725 sous la paroi basse (2 trous M2, logements d’écrous, fenêtre des fils au ras du fond),
-//      appui de l'antenne Wi-Fi souple (paroi haute), 4 colonnes de vis du couvercle aux coins
+//      appui de l'antenne Wi-Fi souple (paroi haute), 4 colonnes de vis du couvercle aux coins (inserts M3)
 //      (à l'extérieur), 4 oreilles de fixation (2 en haut, 2 sur les côtés en bas) ;
 //    - COUVERCLE (PETG), face tournée vers la pièce : plaque vissée (4 vis M3), rebord de centrage, trou M3 du
 //      DHT20 (vissé dehors) et trou de son câble.
@@ -18,6 +18,10 @@
 //  prise USB-C du XIAO et LED bleue à GAUCHE, J1 (DHT20) à DROITE, J2 (TCS34725) en HAUT ; la bande alimentation
 //  (J3, J4, U1…, non montés en configuration Chaudière) en BAS.
 //  Les positions des composants sont celles du PCB (repère EasyEDA, mm) ; bp() les passe dans le boîtier.
+//
+//  2026-12-20 : INSERTS FILETÉS À CHAUD M3 (Ruthex RX-M3x5,7, trou Ø 4,0) dans les 4 plots de la carte (trou
+//  traversant plot + fond, plots 4 → 5 mm, LED bleue +1 mm pour rester à la même hauteur au-dessus de la carte) et en
+//  haut des 4 colonnes (vis du couvercle), à la place des avant-trous taraudés dans le PETG.
 //
 //  Réglages : menu Fenêtre > Customizer. Fiche : Capteur/boitier/Capteur C3 Xiao Chaudiere-USB/Boîtier Capteur C3 Xiao Chaudiere-USB.md
 // =============================================================================
@@ -40,10 +44,14 @@ carte_position = [1, 4];
 // Trous M3 de la carte (symétriques : la rotation de 180° ne les change pas)
 carte_trous = [[3.5, 3.5], [42.5, 3.5], [3.5, 61.5], [42.5, 61.5]];
 plot_diametre = 7;
-plot_hauteur = 4;
-// Avant-trou pour une vis M3 vissée dans le PETG
-vis_pilote = 2.5;
-vis_profondeur = 6;
+// 5 mm : avec le fond (2), 7 mm pour l'insert (6,7 mini) ; vis de la carte M3 × 8 + rondelle 0,6 (5,8 mm dans
+// le trou, rien ne sort sous le fond, plaqué contre le coffrage)
+plot_hauteur = 5;
+
+/* [Inserts filetés M3 (Ruthex RX-M3x5,7)] */
+// Trou de l'insert (validé sur la plaquette d'essai du 2026-12-16) ; profondeur des trous borgnes des colonnes
+insert_trou = 4.0;
+insert_profondeur = 8;
 
 /* [XIAO ESP32-C3 (A1)] */
 // Position PCB du centre du XIAO ; milieu de la prise USB-C et dessus du XIAO au-dessus de la carte (sur barrettes
@@ -56,9 +64,10 @@ xiao_dessus = 18.6;
 usb_fente = [13, 8];
 
 /* [LED bleue D1 (paroi gauche)] */
-// Position PCB de la LED ; pattes pliées à 90°, la collerette bute contre l'intérieur de la paroi
+// Position PCB de la LED ; pattes pliées à 90°, la collerette bute contre l'intérieur de la paroi ; hauteur de
+// l'axe depuis le fond intérieur (12 → 13 le 2026-12-20 avec les plots de 5 : toujours 6,4 au-dessus de la carte)
 led_pcb = [42.2, 31.5];
-led_hauteur = 12;
+led_hauteur = 13;
 led_trou = 5.3;
 
 /* [TCS34725 (sous la paroi basse)] */
@@ -112,7 +121,6 @@ appui = [1, 1];
 colonne_diametre = 7;
 colonne_decalage = 2.5;
 vis_passage = 3.4;
-vis_colonne_profondeur = 10;
 
 /* [Couvercle] */
 rebord_hauteur = 1.5;
@@ -182,6 +190,8 @@ module oreilles() {
 }
 
 module boite() {
+  difference() {
+   union() {
     difference() {
         union() {
             translate([0, 0, -fond]) linear_extrude(fond + H, convexity = 10) contour();
@@ -210,16 +220,18 @@ module boite() {
         translate([tcs_x - tcs_fenetre[0] / 2, -paroi - 1, tcs_fenetre_z - tcs_fenetre[1] / 2]) cube([tcs_fenetre[0], paroi + 2, tcs_fenetre[1]]);
         // rainure des fils : de la fenêtre jusqu'au haut de la paroi (ouverte côté couvercle)
         translate([tcs_x - tcs_rainure / 2, -paroi - 1, tcs_fenetre_z]) cube([tcs_rainure, paroi + 2, H + 1 - tcs_fenetre_z]);
-        // avant-trous des vis du couvercle
-        for (c = colonnes) translate([c[0], c[1], H - vis_colonne_profondeur]) cylinder(d = vis_pilote, h = vis_colonne_profondeur + 1);
+        // trous des inserts des vis du couvercle (borgnes, en haut des colonnes)
+        for (c = colonnes) translate([c[0], c[1], H - insert_profondeur]) cylinder(d = insert_trou, h = insert_profondeur + 1);
     }
     // plots de la carte
-    for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], 0]) difference() {
-        cylinder(d = plot_diametre, h = plot_hauteur);
-        translate([0, 0, plot_hauteur - vis_profondeur]) cylinder(d = vis_pilote, h = vis_profondeur + 1);
-    }
+    for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], 0]) cylinder(d = plot_diametre, h = plot_hauteur);
     // appui sous le bord bas de l'antenne Wi-Fi
     translate([antenne_wifi_x, W - appui[0], antenne_wifi_bas - appui[1]]) cube([antenne_wifi[0], appui[0], appui[1]]);
+   }
+   // trous des inserts des plots de la carte : traversants (plot + fond = 7)
+   for (t = carte_trous) translate([carte_position[0] + t[0], carte_position[1] + t[1], -fond - 0.01])
+       cylinder(d = insert_trou, h = fond + plot_hauteur + 0.02);
+  }
 }
 
 module couvercle() {   // dessiné en place (dessous à Z = H) ; à imprimer retourné, face extérieure sur le plateau

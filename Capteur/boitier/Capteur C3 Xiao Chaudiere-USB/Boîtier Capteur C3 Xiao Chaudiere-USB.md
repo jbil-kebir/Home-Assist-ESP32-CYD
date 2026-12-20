@@ -1,6 +1,8 @@
 # Capteur C3 Xiao, configuration Chaudière (ThSdb, USB) — Boîtier
 
-Version du 2026-11-29 (oreilles du bas déplacées sur les côtés). **État : tracé, vérifié, prêt à imprimer.** Boîtier du capteur chaudière ThSdb monté sur la carte
+Version du 2026-11-29 (oreilles du bas déplacées sur les côtés). **Révisée le 2026-12-20 : inserts filetés à chaud M3**
+(plots de la carte, colonnes du couvercle), plots de 5 mm, LED bleue 1 mm plus haut, fente USB-C 1 mm plus haut.
+Positions des composants revérifiées le 2026-12-20 par rapport à la carte C3 (projet EasyEDA du 14/11). **État : prêt à imprimer.** Boîtier du capteur chaudière ThSdb monté sur la carte
 **Capteur C3 Xiao** (46 × 65, `../../pcb/Capteur C3 Xiao/CapteurC3Xiao.md`, configuration Chaudière : XIAO ESP32-C3,
 DHT20, TCS34725, LED bleue, alimentation par l'USB-C du XIAO).
 
@@ -23,7 +25,7 @@ Source OpenSCAD commentée : `boitier_c3_chaudiere.scad` (réglages dans Fenêtr
 | Prise USB-C | à gauche, fente |
 | LED bleue D1 | trou dans la paroi gauche, pattes pliées à 90° |
 | Antenne | Wi-Fi souple 40 × 20 contre la paroi haute (pas de LoRa sur le XIAO C3) |
-| Couvercle | vissé (4 vis M3) |
+| Couvercle | vissé (4 vis M3 dans des inserts filetés) |
 | Matière | PETG opaque, parois de 2 mm |
 
 ## 2. Dimensions
@@ -64,22 +66,24 @@ intérieur.
 
 ### 3.1 Carte
 
-- Vissée sur **4 plots** Ø 7 × 4 mm (vis M3 dans le PETG, avant-trou Ø 2,5), aux trous de la carte (3,5 mm des coins).
+- Vissée sur **4 plots** Ø 7 × 5 mm, aux trous de la carte (3,5 mm des coins), par **4 vis M3 × 8 + rondelle de 0,6 mm**
+  (entretoises_M3x8.stl) dans des **inserts filetés M3** (trou Ø 4,0 qui traverse le plot et le fond : 7 mm). La vis
+  entre de 5,8 mm et ne sort pas sous le fond, plaqué contre le coffrage : pas de vis plus longue.
 - Carte vue composants vers soi, **tournée de 180°** par rapport au dessin EasyEDA : XIAO, prise USB-C et LED bleue à
   gauche, J1 (DHT20) à droite, J2 (TCS34725) en haut ; la bande alimentation (vide en configuration Chaudière) en bas.
 - Bord de la carte à 1 mm de la paroi gauche, 10 mm de la paroi droite (fiche J1), 4 mm de la paroi basse et 10 mm de
   la paroi haute (fiche J2).
 - XIAO C3 sur barrettes femelles : point le plus haut = dessus de la prise USB-C, **mesuré à 15,5 mm** au-dessus de la
-  carte (2026-11-28) ; le couvercle est à 22,4 mm au-dessus de la carte (≈ 7 mm de marge).
+  carte (2026-11-28) ; le couvercle est à 21,4 mm au-dessus de la carte (≈ 6 mm de marge).
 
 ### 3.2 Prise USB-C (paroi gauche)
 
-- Fente 13 × 8 mm à coins arrondis, centrée sur la prise : Y = 51 mm, **Z = 19,5 mm** (plots 4 + carte 1,6 + 13,9 mm :
-  dessus de la prise mesuré à 15,5 au-dessus de la carte, moins la demi-épaisseur 1,6) ; Z = 15,5 à 23,5.
+- Fente 13 × 8 mm à coins arrondis, centrée sur la prise : Y = 51 mm, **Z = 20,5 mm** (plots 5 + carte 1,6 + 13,9 mm :
+  dessus de la prise mesuré à 15,5 au-dessus de la carte, moins la demi-épaisseur 1,6) ; Z = 16,5 à 24,5.
 
 ### 3.3 LED bleue D1 (paroi gauche)
 
-- Trou Ø 5,3 à Y = 37,5 mm, Z = 12 mm.
+- Trou Ø 5,3 à Y = 37,5 mm, **Z = 13 mm** (12 avant les plots de 5 mm).
 - Pattes : environ 6,5 mm à la verticale depuis la carte, puis pliées à 90° vers la paroi (environ 4,8 mm) ; la
   collerette (Ø 5,9) bute contre l'intérieur de la paroi, le dôme dépasse d'environ 6 mm dehors. Une goutte de colle.
 
@@ -104,8 +108,8 @@ intérieur.
 
 ### 3.6 Couvercle (vers la pièce)
 
-- 4 vis **M3** dans des colonnes Ø 7 aux 4 coins, à l'extérieur de l'intérieur, avant-trous Ø 2,5 sur 10 mm ;
-  passages Ø 3,4. Rebord de centrage de 1,5 mm sous le couvercle (jeu 0,3 mm).
+- 4 vis **M3 × 8** dans des colonnes Ø 7 aux 4 coins, à l'extérieur de l'intérieur, **inserts filetés M3** en haut des
+  colonnes (trou Ø 4,0 × 8) ; passages Ø 3,4. Rebord de centrage de 1,5 mm sous le couvercle (jeu 0,3 mm).
 - **DHT20**, dehors, plaquette verticale au-dessus de J1 (centre X = 47) :
   - trou Ø 3,4 à Y = 56,5 pour la vis M3 + écrou (sous le couvercle) ;
   - plaquette de Y = 50 (bord côté broches) à 78,5, capteur ajouré en haut ;
@@ -130,20 +134,27 @@ intérieur.
 ## 4. Montage
 
 1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
-2. Souder les fils du câble J2 sur le TCS34725 (VIN, GND, SCL, SDA, LED), côté face sans composants.
-3. Glisser les fils par la rainure de la paroi basse (par le haut) jusqu'à la fenêtre, poser les 2 écrous M2 dans
+2. **Poser les 8 inserts filetés M3** (Ruthex RX-M3x5,7), boîtier vide, juste après l'impression : amorcer chaque insert
+   au tournevis dans son trou Ø 4,0, puis l'enfoncer au fer à souder jusqu'au ras de la surface, bien droit : 4 dans
+   les plots de la carte et 4 en haut des colonnes (couvercle), tous par le haut. **Vis à tête cruciforme partout** (le
+   tournevis glisse moins).
+3. Souder les fils du câble J2 sur le TCS34725 (VIN, GND, SCL, SDA, LED), côté face sans composants.
+4. Glisser les fils par la rainure de la paroi basse (par le haut) jusqu'à la fenêtre, poser les 2 écrous M2 dans
    leurs logements, visser le module (2 vis M2 × 8).
-4. Visser la carte sur les plots (4 vis M3 × 6), brancher J2.
-5. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
-6. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble.
-7. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
+5. Visser la carte sur les plots (4 vis M3 × 8 + rondelle de 0,6 mm), brancher J2.
+6. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
+7. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble.
+8. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
    TCS34725 face au voyant.
-8. Couvercle : visser le DHT20 (vis M3 + écrou), glisser son câble par la rainure du bord droit jusqu'au trou,
+9. Couvercle : visser le DHT20 (vis M3 + écrou), glisser son câble par la rainure du bord droit jusqu'au trou,
    brancher J1, reboucher le trou.
-9. Brancher le câble USB-C, fermer le couvercle (4 vis M3 × 8).
+10. Brancher le câble USB-C, fermer le couvercle (4 vis M3 × 8).
 
 ## 5. À vérifier avant impression
 
 - Place sur le coffrage : 87 mm de large × 100 mm de haut, oreilles comprises (boîtier seul 69 × 91) : **vérifiée OK le 2026-11-29**.
 - Hauteurs du XIAO C3 : FAIT le 2026-11-28 (dessus de la prise USB-C à 15,5 mm, fente corrigée).
 - Fiche du câble USB-C utilisé : **mesurée le 2026-11-29, 11 × 6 mm** → passe dans la fente 13 × 8 (1 mm de jeu de chaque côté).
+- Inserts M3 (2026-12-20) : la paroi entre le trou Ø 4,0 d'une colonne et le coin intérieur de la boîte ne fait que
+  0,5 mm (comme sur le boîtier ThCave) : enfoncer les inserts des colonnes doucement, sans trop chauffer, et vérifier
+  que le coin intérieur ne gonfle pas (le rebord de centrage du couvercle y passe).

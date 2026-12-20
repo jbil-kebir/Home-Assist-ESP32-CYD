@@ -4,7 +4,7 @@ Version du 2026-10-25. **État : premier tracé, d'après la carte routée (`../
 même circuit imprimé que le Capteur S3) ; pas encore imprimé.**
 
 Source OpenSCAD commentée : `boitier_c3.scad` (réglages dans Fenêtre > Customizer). Pièces à imprimer :
-`c3_boite.stl`, `c3_couvercle.stl`, `c3_socle.stl` et `c3_trappe.stl` (PETG opaque). Aperçus : `apercu_eclate.png`,
+`A_CONVERTIR_INSERTS_c3_boite.stl`, `A_CONVERTIR_INSERTS_c3_couvercle.stl`, `A_CONVERTIR_INSERTS_c3_socle.stl` et `A_CONVERTIR_INSERTS_c3_trappe.stl` (PETG opaque). Aperçus : `apercu_eclate.png`,
 `apercu_coupe.png`, `apercu_dessus.png`, `apercu_dessous.png`.
 
 ## 1. Besoins (décidés le 2026-10-25)
@@ -26,7 +26,7 @@ Source OpenSCAD commentée : `boitier_c3.scad` (réglages dans Fenêtre > Custom
 | Cote | Valeur |
 |---|---|
 | Boîte (en haut) | intérieur 64 × 83 × 27 mm |
-| Socle (en bas) | même contour, 21 mm de haut (support 16,5 + jeu 1 + trappe 2 + rebords 1,5) |
+| Socle (en bas) | même contour, 21,2 mm de haut (support 16,5 + jeu 1 + trappe 2 + jeu 0,2 + rebords 1,5) |
 | Extérieur | 76 × 95 mm (colonnes comprises) × 52 mm de haut (couvercle compris) |
 | Parois, fond, couvercle | 2 mm |
 
@@ -106,6 +106,7 @@ intérieur de la boîte (négatif dans le socle).
   la boîte).
 - **Trappe** (2 mm) sous le support, retenue par des **rebords** de 1,5 mm le long des parois basse et haute et par un
   rebord de 6 mm au bout droit ; **appuis** de 1,5 mm au-dessus (chanfreinés pour s'imprimer sans support).
+- Jeu de la trappe : 0,3 mm sur les côtés, **0,2 mm dessous et 0,2 mm dessus** (0,1 bloquait en PETG, essai ThCour 13/12/2026).
 - On l'ouvre en la poussant **vers la gauche** avec le pouce (5 stries creuses près du bout droit) : elle sort par une
   **fente de la paroi gauche** du socle.
 - **Cran** : une bossette de 0,5 mm sous la trappe, près du bout droit, tombe dans une rainure du rebord droit.
@@ -120,15 +121,16 @@ intérieur de la boîte (négatif dans le socle).
 
 1. Imprimer la boîte, le couvercle, le socle et la trappe (PETG, remplissage ≥ 30 %). Le socle s'imprime rebords de
    la trappe sur le plateau, le couvercle face extérieure sur le plateau (les STL sont déjà orientés).
-2. Monter l'interrupteur dans la paroi basse (écrou dehors), souder ses fils (vers J4).
-3. Visser le support de piles sous le fond (2 vis M3 × 6, depuis l'intérieur du support), passer ses fils par le trou du
+2. **Pré-tarauder, boîtier vide**, juste après l'impression et avant de monter quoi que ce soit (le tournevis glisse, la place manque une fois l'interrupteur et la carte en place, et c'est difficile avec des gants) : visser puis dévisser une vis de la bonne longueur dans les 4 plots de la carte, les 2 bossages du support de piles (par-dessous), les 4 colonnes du couvercle (par le haut) et les 4 colonnes du socle (par-dessous). **Vis à tête cruciforme partout** (le tournevis glisse moins).
+3. Monter l'interrupteur dans la paroi basse (écrou dehors), souder ses fils (vers J4).
+4. Visser le support de piles sous le fond (2 vis M3 × 6, depuis l'intérieur du support), passer ses fils par le trou du
    fond.
-4. Visser la carte sur les plots (4 vis M3 × 6) ; brancher les piles sur J3 (+ / −), l'interrupteur sur J4.
-5. Coller l'antenne Wi-Fi contre la paroi haute, brancher son câble sur le XIAO.
-6. Visser le DHT20 sur la paroi haute (vis M3 + écrou), glisser son câble par la rainure jusqu'au trou, brancher J1, reboucher le trou.
-7. Visser le socle sous la boîte (4 vis M3 × 25), coller les patins.
-8. **Interrupteur sur ARRÊT**, fermer le couvercle (4 vis M3 × 8).
-9. Piles : retourner le boîtier (sur un côté), pousser la trappe vers la gauche, mettre les 4 piles, refermer jusqu'au
+5. Visser la carte sur les plots (4 vis M3 × 6) ; brancher les piles sur J3 (+ / −), l'interrupteur sur J4.
+6. Coller l'antenne Wi-Fi contre la paroi haute, brancher son câble sur le XIAO.
+7. Visser le DHT20 sur la paroi haute (vis M3 + écrou), glisser son câble par la rainure jusqu'au trou, brancher J1, reboucher le trou.
+8. Visser le socle sous la boîte (4 vis M3 × 25), coller les patins.
+9. **Interrupteur sur ARRÊT**, fermer le couvercle (4 vis M3 × 8).
+10. Piles : retourner le boîtier (sur un côté), pousser la trappe vers la gauche, mettre les 4 piles, refermer jusqu'au
    cran.
 
 ## 5. À vérifier avant impression

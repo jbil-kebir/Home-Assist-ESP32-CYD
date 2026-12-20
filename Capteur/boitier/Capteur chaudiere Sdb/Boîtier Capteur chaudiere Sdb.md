@@ -13,7 +13,7 @@ Version du 2026-10-24. **État : premier tracé, d'après la carte routée (`../
 > pas été modifié.
 
 Source OpenSCAD commentée : `boitier_chaudiere.scad` (réglages dans Fenêtre > Customizer). Pièces à imprimer :
-`chaudiere_boite.stl` et `chaudiere_couvercle.stl` (PETG opaque). Aperçus : `apercu_eclate.png`, `apercu_coupe.png`,
+`A_CONVERTIR_INSERTS_chaudiere_boite.stl` et `A_CONVERTIR_INSERTS_chaudiere_couvercle.stl` (PETG opaque). Aperçus : `apercu_eclate.png`, `apercu_coupe.png`,
 `apercu_dessus.png`, `apercu_dessous.png`.
 
 ## 1. Besoins (décidés le 2026-10-24)
@@ -131,18 +131,19 @@ intérieur.
 ## 4. Montage
 
 1. Imprimer la boîte et le couvercle (PETG, remplissage ≥ 30 %).
-2. Souder les fils du câble J2 sur le TCS34725 (VIN, GND, SCL, SDA, LED), côté face sans composants
+2. **Pré-tarauder, boîtier vide**, juste après l'impression et avant de monter quoi que ce soit (le tournevis glisse, la place manque une fois l'interrupteur et la carte en place, et c'est difficile avec des gants) : visser puis dévisser une vis de la bonne longueur dans les 4 plots de la carte et les 4 colonnes du couvercle (par le haut). **Vis à tête cruciforme partout** (le tournevis glisse moins).
+3. Souder les fils du câble J2 sur le TCS34725 (VIN, GND, SCL, SDA, LED), côté face sans composants
    (`CapteurChaudiereSdb.md` § 7.7).
-3. Passer les fils par la fenêtre de la paroi basse, poser les 2 écrous M2 dans leurs logements, visser le module
+4. Passer les fils par la fenêtre de la paroi basse, poser les 2 écrous M2 dans leurs logements, visser le module
    (2 vis M2 × 8).
-4. Visser la carte sur les plots (4 vis M3 × 6), brancher J2.
-5. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
-6. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble (avec le XIAO S3 + Wio de secours seulement :
+5. Visser la carte sur les plots (4 vis M3 × 6), brancher J2.
+6. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
+7. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble (avec le XIAO S3 + Wio de secours seulement :
    poser aussi l'antenne LoRa contre la paroi droite).
-7. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
+8. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
    TCS34725 face au voyant.
-8. Couvercle : visser le DHT20 (vis M3 + écrou), passer son câble par le trou, brancher J1, reboucher le trou.
-9. Brancher le câble USB-C, fermer le couvercle (4 vis M3 × 8).
+9. Couvercle : visser le DHT20 (vis M3 + écrou), passer son câble par le trou, brancher J1, reboucher le trou.
+10. Brancher le câble USB-C, fermer le couvercle (4 vis M3 × 8).
 
 ## 5. À vérifier avant impression
 
