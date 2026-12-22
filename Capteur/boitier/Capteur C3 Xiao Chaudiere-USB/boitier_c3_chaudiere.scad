@@ -23,6 +23,8 @@
 //  traversant plot + fond, plots 4 → 5 mm, LED bleue +1 mm pour rester à la même hauteur au-dessus de la carte) et en
 //  haut des 4 colonnes (vis du couvercle), à la place des avant-trous taraudés dans le PETG.
 //  2026-12-20 : fenêtre des fils du TCS34725 à haut en pente à 45° (surplomb flottant signalé par le trancheur).
+//  2026-12-22 : trous du TCS34725 OBLONGS (distance au mur réglable sans cales) : logements d'écrous allongés, fenêtre
+//  des fils agrandie pour que les broches suivent le module.
 //
 //  Réglages : menu Fenêtre > Customizer. Fiche : Capteur/boitier/Capteur C3 Xiao Chaudiere-USB/Boîtier Capteur C3 Xiao Chaudiere-USB.md
 // =============================================================================
@@ -84,15 +86,17 @@ tcs_entraxe = 15;
 tcs_trous_bord = 2;
 tcs_trous_broches = 16.4;
 tcs_trou = 2.4;
-// Fenêtre des fils sur la rangée de broches (X × Z), cachée par le module ; elle peut entailler le fond
-// intérieur de tcs_entaille au plus (la rangée de broches est presque au niveau du fond)
-tcs_fenetre = [19, 3];
-tcs_entaille = 0.5;
+// Trous oblongs : bouts à [vers le mur, vers le couvercle] du centre du trou d'origine (2026-12-22)
+tcs_oblong = [4, 10];
+// Fenêtre des fils : largeur X, hauteur calculée = axe des broches, module au plus haut, puis pente à 45° ;
+// en bas elle traverse le bord du fond, pour que les soudures descendent avec le module
+tcs_fenetre = 19;
 // Rainure verticale (largeur X) de la fenêtre jusqu'au haut de la paroi, entre les 2 bossages : les fils, soudés au
 // module et terminés par la fiche JST, s'y glissent par le haut (couvercle ouvert) ; module démontable (2026-11-29)
 tcs_rainure = 2;
 // Logement de l'écrou M2 (4 mm sur plats) dans un bossage intérieur : bossage (X, Y, Z), écrou (sur plats, épaisseur)
-tcs_bossage = [8, 3, 8];
+// 3,5 de profondeur : l'écrou passe derrière le rebord de centrage du couvercle (1,5)
+tcs_bossage = [8, 3.5];
 tcs_ecrou = [4.3, 1.8];
 
 /* [DHT20 (sur le couvercle, dehors)] */
@@ -136,6 +140,8 @@ oreille_x = [8, 49];
 oreille_bas_y = 9;
 oreille = [13, 14, 4];
 oreille_trou = 4.5;
+// Oreille de droite (opposée à la prise USB) : longueur coupée au bout, rabotée à la pose (2026-12-22)
+oreille_droite_coupe = 2;
 oreille_fraisure = 8.5;
 
 $fn = 48;
@@ -153,7 +159,11 @@ led_y = bp(led_pcb)[1];
 tcs_z0 = -fond + tcs_centre - tcs_plaquette[1] / 2;   // bord côté fond
 tcs_trous_z = tcs_z0 + tcs_plaquette[1] - tcs_trous_bord;
 tcs_broches_z = tcs_trous_z - tcs_trous_broches;
-tcs_fenetre_z = max(tcs_broches_z, tcs_fenetre[1] / 2 - tcs_entaille);
+// course de l'axe des vis, du bas (mur) au haut (couvercle)
+tcs_vis_z = [tcs_trous_z - tcs_oblong[0] + tcs_trou / 2, tcs_trous_z + tcs_oblong[1] - tcs_trou / 2];
+tcs_fenetre_haut = tcs_vis_z[1] - tcs_trous_broches;   // axe des broches, module au plus haut
+// bossages des écrous : sous le bout bas des trous, et arrêtés sous le rebord de centrage du couvercle
+tcs_bossage_z = [tcs_vis_z[0] - 3.7, H - rebord_hauteur - 0.2];
 // DHT20 : bord côté broches, trou du câble
 dht_bas = dht_trou_y - dht_trou_broches;
 dht_cable_y = dht_bas - dht_broches;
@@ -187,7 +197,11 @@ module oreilles() {
     for (x = oreille_x) translate([x, W + paroi, -fond]) mirror([0, 1, 0]) oreille();
     // parois latérales, en bas (gauche puis droite)
     translate([-paroi, oreille_bas_y, -fond]) rotate(-90) oreille();
-    translate([L + paroi, oreille_bas_y, -fond]) rotate(90) oreille();
+    difference() {
+        translate([L + paroi, oreille_bas_y, -fond]) rotate(90) oreille();
+        translate([L + paroi + oreille[0] - oreille_droite_coupe, oreille_bas_y - oreille[1], -fond - 1])
+            cube([oreille[0], 2 * oreille[1], oreille[2] + 2]);
+    }
 }
 
 module boite() {
@@ -198,36 +212,36 @@ module boite() {
             translate([0, 0, -fond]) linear_extrude(fond + H, convexity = 10) contour();
             oreilles();
             // bossages des écrous M2 du TCS34725 (intérieur de la paroi basse)
-            for (s = [-1, 1]) translate([tcs_x + s * tcs_entraxe / 2 - tcs_bossage[0] / 2, 0, tcs_trous_z - tcs_bossage[2] / 2])
-                cube(tcs_bossage);
+            for (s = [-1, 1]) translate([tcs_x + s * tcs_entraxe / 2 - tcs_bossage[0] / 2, 0, tcs_bossage_z[0]])
+                cube([tcs_bossage[0], tcs_bossage[1], tcs_bossage_z[1] - tcs_bossage_z[0]]);
         }
         // intérieur (sans les bossages)
         difference() {
             cube([L, W, H + 1]);
-            for (s = [-1, 1]) translate([tcs_x + s * tcs_entraxe / 2 - tcs_bossage[0] / 2, -1, tcs_trous_z - tcs_bossage[2] / 2])
-                cube(tcs_bossage + [0, 1, 0]);
+            for (s = [-1, 1]) translate([tcs_x + s * tcs_entraxe / 2 - tcs_bossage[0] / 2, -1, tcs_bossage_z[0]])
+                cube([tcs_bossage[0], tcs_bossage[1] + 1, tcs_bossage_z[1] - tcs_bossage_z[0]]);
         }
         // fente USB-C (paroi gauche)
         translate([-paroi - 1, usb_y, usb_hauteur]) rotate([0, 90, 0])
             linear_extrude(paroi + 2) offset(r = 1.5) square([usb_fente[1] - 3, usb_fente[0] - 3], center = true);
         // trou de la LED bleue (paroi gauche)
         translate([-paroi - 1, led_y, led_hauteur]) rotate([0, 90, 0]) cylinder(d = led_trou, h = paroi + 2);
-        // TCS34725 : 2 trous M2, logements hexagonaux des écrous (ouverts vers l'intérieur), fenêtre des fils
-        for (s = [-1, 1]) translate([tcs_x + s * tcs_entraxe / 2, 0, tcs_trous_z]) rotate([-90, 0, 0]) {
-            translate([0, 0, -paroi - 1]) cylinder(d = tcs_trou, h = paroi + tcs_bossage[1] + 2);
-            translate([0, 0, tcs_bossage[1] - tcs_ecrou[1]]) rotate(30)
-                cylinder(d = (tcs_ecrou[0] + 0.3) / cos(30), h = tcs_ecrou[1] + 1, $fn = 6);
+        // TCS34725 : 2 trous M2 oblongs, logements des écrous allongés (l'écrou coulisse sans tourner)
+        for (s = [-1, 1]) {
+            hull() for (z = tcs_vis_z) translate([tcs_x + s * tcs_entraxe / 2, -paroi - 1, z]) rotate([-90, 0, 0])
+                cylinder(d = tcs_trou, h = paroi + tcs_bossage[1] + 2);
+            hull() for (z = tcs_vis_z) translate([tcs_x + s * tcs_entraxe / 2, tcs_bossage[1] - tcs_ecrou[1], z]) rotate([-90, 0, 0])
+                rotate(30) cylinder(d = (tcs_ecrou[0] + 0.3) / cos(30), h = tcs_ecrou[1] + 1, $fn = 6);
         }
-        // fenêtre des fils : haut en pente à 45° des deux bords vers la rainure (2026-12-20), plus de surplomb à
-        // l'impression (avant : haut plat, 2 bouts de paroi de 8,5 mm en porte-à-faux) ; reste cachée par le module
+        // fenêtre des fils : haut en pente à 45° vers la rainure (impression sans surplomb)
         translate([0, 1, 0]) rotate([90, 0, 0]) linear_extrude(paroi + 2) polygon([
-            [tcs_x - tcs_fenetre[0] / 2, tcs_fenetre_z - tcs_fenetre[1] / 2],
-            [tcs_x + tcs_fenetre[0] / 2, tcs_fenetre_z - tcs_fenetre[1] / 2],
-            [tcs_x + tcs_fenetre[0] / 2, tcs_fenetre_z + tcs_fenetre[1] / 2],
-            [tcs_x, tcs_fenetre_z + tcs_fenetre[1] / 2 + tcs_fenetre[0] / 2],
-            [tcs_x - tcs_fenetre[0] / 2, tcs_fenetre_z + tcs_fenetre[1] / 2]]);
+            [tcs_x - tcs_fenetre / 2, -fond - 1],
+            [tcs_x + tcs_fenetre / 2, -fond - 1],
+            [tcs_x + tcs_fenetre / 2, tcs_fenetre_haut],
+            [tcs_x, tcs_fenetre_haut + tcs_fenetre / 2],
+            [tcs_x - tcs_fenetre / 2, tcs_fenetre_haut]]);
         // rainure des fils : de la fenêtre jusqu'au haut de la paroi (ouverte côté couvercle)
-        translate([tcs_x - tcs_rainure / 2, -paroi - 1, tcs_fenetre_z]) cube([tcs_rainure, paroi + 2, H + 1 - tcs_fenetre_z]);
+        translate([tcs_x - tcs_rainure / 2, -paroi - 1, tcs_fenetre_haut]) cube([tcs_rainure, paroi + 2, H + 1 - tcs_fenetre_haut]);
         // trous des inserts des vis du couvercle (borgnes, en haut des colonnes)
         for (c = colonnes) translate([c[0], c[1], H - insert_profondeur]) cylinder(d = insert_trou, h = insert_profondeur + 1);
     }

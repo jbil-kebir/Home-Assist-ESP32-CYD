@@ -313,7 +313,7 @@ La photorésistance est **au bout de deux fils courts, sur le bornier J6** (bord
 ## 3. Composants à monter selon la variante
 
 Trois configurations : **Capteur DHT20** (piles, température / humidité seule), **Chaudière** (USB) et **Cuve**
-(piles, avec flotteur). Liste d'achat et récapitulatif par configuration : `Composants.md`.
+(piles, avec flotteur). Liste d'achat et montage pas à pas : `Montage capteur C3 V 1.0.md`.
 
 | Repère | Rôle | DHT20 | Chaudière | Cuve |
 |---|---|---|---|---|

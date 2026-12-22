@@ -89,14 +89,20 @@ intérieur.
 
 ### 3.4 TCS34725 (sous la paroi basse)
 
+> **Boîtier en service depuis le 2026-12-22 : boîte d'origine** (`c3_chaudiere_boite.stl` : trous ronds Ø 2,4 à Z = 17,
+> fenêtre plus petite, oreille droite rabotée à la main), **entretoises de 7 mm** sous les 4 oreilles
+> (`Impression 3D/Entretoises/entretoises_murales_ThSdb_7mm.stl`). La boîte à trous oblongs décrite ci-dessous
+> (`c3_chaudiere_boite_oblong.stl`) est prévue pour une réimpression ; elle n'a pas encore été imprimée.
+
 - Identique à l'ancien boîtier : module 20 × 20, **face sans composants contre la paroi**, capteur vers le bas, centré
   en X (28,5 mm) ; centre du capteur à **11 mm de la face arrière** (réglage `tcs_centre`, cales sous les oreilles pour
   amener le capteur à 15 mm du coffrage, face à la LED du voyant).
-- 2 trous Ø 2,4 à X = 21 et 36 mm, Z = 17 mm ; **écrous M2** dans 2 logements hexagonaux creusés dans des bossages
-  intérieurs, **vis M2 × 8** vissées de l'extérieur.
-- **Fenêtre des fils** 19 mm de large sur la rangée de broches, cachée par le module (entaille de 0,5 mm dans le fond) :
-  3 mm de haut sur les bords, puis haut en **pente à 45°** vers la rainure (Z ≈ 11 au milieu), pour s'imprimer sans
-  surplomb (2026-12-20 ; avant, haut plat : 2 bouts de paroi de 8,5 mm en porte-à-faux, signalés par le trancheur).
+- **Trous oblongs** (2026-12-22, `c3_chaudiere_boite_oblong.stl`) à X = 21 et 36 mm, largeur 2,4, de Z = 13 à 27 mm
+  (4 mm vers le mur et 10 mm vers le couvercle depuis l'ancien trou, Z = 17) : la distance au mur se règle en desserrant
+  les 2 vis, de − 2,8 à + 8,5 mm, sans cales. **Écrous M2** dans 2 logements allongés (ils coulissent sans tourner),
+  **vis M2 × 8** vissées de l'extérieur. Vers le mur, la plaquette dépasse l'arrière du boîtier au-delà de 1 mm.
+- **Fenêtre des fils** 19 mm de large, agrandie pour que les broches suivent le module : elle traverse le bord du fond et
+  monte à Z ≈ 9,4 sur les bords, puis en **pente à 45°** vers la rainure. Module en haut, le bas de la fenêtre est visible.
 - **Rainure de 2 mm** au milieu (X = 28,5), de la fenêtre jusqu'au haut de la paroi, entre les 2 bossages des écrous :
   le câble, soudé au module et terminé par sa fiche JST, s'y glisse fil par fil par le haut, couvercle ouvert ; le
   module se démonte sans dessouder (2026-11-29). Au-dessus du module (Z = 19 à 28), la rainure reste visible.
@@ -128,6 +134,7 @@ intérieur.
   - 2 sur la **paroi haute**, à X = 8 et 49 mm ;
   - 2 sur les **parois latérales, en bas**, à Y = 9 mm (réglage `oreille_bas_y`), sous la LED bleue (Y = 37,5) et la
     fente USB-C (Y = 44,5 à 57,5), et au niveau du fond donc bien plus bas qu'elles en Z : rien ne gêne.
+  - oreille de **droite** raccourcie de 2 mm au bout (saillie 11 mm, 2026-12-22, réglage `oreille_droite_coupe`).
 - Depuis le 2026-11-29, **plus rien ne dépasse sous la paroi basse** à part le TCS34725 : on peut descendre le boîtier
   jusqu'à ce que le capteur touche presque la LED du voyant. Seules les colonnes des vis du couvercle, aux coins,
   descendent 0,4 mm plus bas que la face du capteur (6 mm sous l'intérieur contre 5,6), à 21 mm de part et d'autre
@@ -147,7 +154,7 @@ intérieur.
 5. Visser la carte sur les plots (4 vis M3 × 8 + rondelle de 0,6 mm), brancher J2.
 6. Plier les pattes de D1 et passer la LED dans son trou (goutte de colle).
 7. Coller l'antenne Wi-Fi contre la paroi haute et brancher son câble.
-8. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des cales d'environ 4 mm sous les oreilles, à ajuster),
+8. Visser le boîtier sur le coffrage (4 vis à bois Ø 4, avec des entretoises de 7 mm sous les oreilles, inutiles avec la boîte à trous oblongs),
    TCS34725 face au voyant.
 9. Couvercle : visser le DHT20 (vis M3 + écrou), glisser son câble par la rainure du bord droit jusqu'au trou,
    brancher J1, reboucher le trou.
