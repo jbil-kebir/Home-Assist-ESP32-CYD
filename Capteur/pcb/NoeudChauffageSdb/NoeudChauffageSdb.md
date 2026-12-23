@@ -185,7 +185,7 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 |---|---|
 | Projet | cloud (Online Mode) « NoeudChauffageSdb » ; sauvegarde locale : `pcb/NoeudChauffageSdb/NoeudChauffageSdb.epro2` |
 | Schéma | « NoeudChauffageSdb », 3 pages : Alimentation, Carte, Périphériques ; 23 composants, 48 liaisons |
-| Exports | `Gerber_NoeudChauffageSdb_V1.0_2026-12-24.zip` (fabrication), `NoeudChauffageSdb.epro2`, `BOM_NoeudChauffageSdb.xlsx` ; les vues PNG et le PDF datés d'octobre montrent **l'ancien dessin** |
+| Exports | `Gerber_NoeudChauffageSdb_V1.0_2026-12-24.zip` (fabrication), `NoeudChauffageSdb.epro2`, `BOM_NoeudChauffageSdb.xlsx` ; vues `2D_`, `3D_` et `PCB_` et PDF du schéma datés du 2026-12-24 ; ceux d'octobre montrent **l'ancien dessin** |
 | Règles | « THT soudure main JLCPCB » (notice du modèle de règles) |
 | Classes | puissance 1,0 mm (`+5V`, `IR_V`, `IR_A`, `IR_K`) ; 0,6 mm (`3V3`, `3V3_MIC`) ; signaux 0,4 mm |
 | Couronnes | ≥ 0,4 mm partout (fiches personnelles du § 8.5), pastilles THT 1,8 mm sur les composants courants |
@@ -236,8 +236,8 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 ### 8.6 Reste à faire
 
 - [x] Exports Gerber, `.epro2` et nomenclature (2026-12-24).
-- [ ] Vues 2D / 3D et PDF du schéma à réexporter.
-- [ ] Commit (procédure NAS de Pilotage_Maison, sans `global.h`).
+- [x] Vues 2D / 3D et PDF du schéma réexportés (2026-12-24).
+- [x] Commit (2026-12-24).
 - [ ] Commande JLCPCB (5 cartes, 1,6 mm, sans assemblage).
 - [x] Boîtier adapté à cette carte (2026-12-24, § 6).
 - [ ] À réception : carte de test à broches femelles sur R3, R6 et C11 ; mesures du § 7.
