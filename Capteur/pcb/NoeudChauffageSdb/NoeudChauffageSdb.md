@@ -1,9 +1,10 @@
 # NoeudChauffageSdb — Circuit imprimé
 
-Version du 2026-10-18 (carte V 1.0 dessinée) ; mise à jour le 2026-10-24 (LED IR IR333C-A, boîtier tracé : § 6) et le 2026-10-29 (**alimentation par bloc USB 5 V**
-au lieu du bloc 12 V, circuit imprimé inchangé : § 4.1 et § 5.1).
-**État : schéma, placement, routage, gouttes et sérigraphie FAITS dans EasyEDA Pro ; contrôle des règles (DRC) = 0 erreur ;
-schéma et PCB identiques. Prêt pour l'export .epro2 et la commande** (détail au § 8).
+Version du 2026-12-24 : carte **V 1.0 - Décembre 2026**, première à être fabriquée. **Alimentation unique par la prise USB-C du
+XIAO** (bloc 5 V ≥ 1 A), filtre sur l'alimentation du micro. Elle remplace le dessin d'octobre (bornier J1, régulateur U1),
+jamais commandé et gardé dans `NoeudChauffageSdb_V1.0_avant_B2_2026-12-24.epro2`.
+**État : schéma, placement, routage, gouttes et sérigraphie faits ; contrôle des règles (DRC) = 0 erreur ; schéma et PCB
+identiques ; Gerber contrôlé, prêt pour la commande** (détail au § 8).
 
 Notices à appliquer (dossier `D:\Developpement\EasyEda\Notices`) : modèle de règles PCB, routage PCB, bibliothèque
 personnelle. La carte est conçue **de zéro**, dimensionnée pour ses besoins réels (les blocs d'alimentation
@@ -13,8 +14,7 @@ réutilisables seront vus plus tard) ; les mesures faites à l'usage (§ 7) diro
 
 - Commande le chauffage de la salle de bain par **infrarouge** (protocole NEC) depuis la domotique (MQTT).
 - Vérifie que l'ordre a été reçu en écoutant les **bips** du chauffage (≈ 3 950 Hz) avec un micro MAX4466.
-- Écoute continue (pas de veille profonde) → **alimentation secteur** par bloc USB 5 V (≥ 1 A) sur le bornier J1
-  (bloc 12 V abandonné le 2026-10-29).
+- Écoute continue (pas de veille profonde) → **alimentation secteur** par un bloc USB 5 V (≥ 1 A) sur la prise USB-C du XIAO.
 
 Code : `D:\Developpement\Pilotage_Maison\Capteur`, projet multi-modules ; seule la configuration active de
 `src/global.h` compte ici : `CAPTEUR_MICRO_MAX4466` + `ACTIONNEUR_IR`, carte XIAO ESP32-C3 (env `esp32c3`).
@@ -33,7 +33,7 @@ Les broches du micro et de l'IR sont modifiables par la page Web (NVS) ; les val
 | Sujet | Décision |
 |---|---|
 | Carte | XIAO ESP32-C3 sur barrettes femelles (fiche personnelle « XIAO ESP32-C3 (THT) ») |
-| Alimentation | **bloc USB 5 V ≥ 1 A → bornier J1 → D1 → pont à la place de U1** (2026-10-29) ; prévu à l'origine : bloc 12 V → régulateur à découpage R-78E |
+| Alimentation | **un seul bloc USB 5 V ≥ 1 A, sur la prise USB-C du XIAO** (2026-12-24) ; il alimente aussi les LED IR par la patte 5V du XIAO |
 | Interrupteur | aucun (nœud fixe) |
 | Micro et LED IR | sur FIL (placés face au chauffage et à son haut-parleur), prises JST-XH |
 | LED IR | 2 × **Everlight IR333C-A** (5 mm, 940 nm) en série ; les HIR204C de l'IR Box sont des 3 mm |
@@ -51,7 +51,7 @@ Les broches du micro et de l'IR sont modifiables par la page Web (NVS) ; les val
 | LED témoins + micro | < 10 mA |
 | **Total en pointe** | **≈ 0,5 A** (fourni directement par le bloc USB) |
 
-Le régulateur choisi (1 A) laisse environ deux fois la pointe estimée.
+Un bloc USB de 1 A laisse environ deux fois la pointe estimée.
 
 ## 4. Schéma
 
@@ -59,26 +59,19 @@ Le régulateur choisi (1 A) laisse environ deux fois la pointe estimée.
 
 | Repère | Composant | Pièce | Pattes → réseau |
 |---|---|---|---|
-| J1 | bornier 2 broches pas 5 mm « vers bloc secteur 12 V » | XY301V-A-5.0-2P | 1 → `V12_J` ; 2 → `GND` |
-| D1 | Schottky 1 A, protection contre l'inversion | 1N5819 | A → `V12_J` ; K → `V12` |
-| C1 | électrolytique 47 µF 25 V | 25YXF47MEFC5X11 | + → `V12` ; − → `GND` |
-| U1 | régulateur à découpage 5 V 1 A (8–28 V), brochage du 7805, ne chauffe pas | Recom R-78E5.0-1.0 | 1 +Vin → `V12` ; 2 → `GND` ; 3 +Vout → `5V_REG` |
-| JP1 | barrette mâle 2 broches + cavalier, mesure du courant total | barrette 1 × 2 | 1 → `5V_REG` ; 2 → `+5V` |
-| C6 | électrolytique 100 µF 16 V | KM101M016E110A | + → `+5V` ; − → `GND` |
-| C7 | céramique 100 nF | C320C104K5R5TA | `+5V` → `GND` |
+| C7 | céramique 100 nF, près de JP2 | C320C104K5R5TA | `+5V` → `GND` |
+| TP2 | point de test +5 V | PZ254V-11-01P | `+5V` |
 
-**Montage retenu le 2026-10-29 : alimentation USB 5 V, circuit imprimé inchangé.** J1 reçoit le 5 V d'un bloc USB (câble USB
-coupé ou adaptateur USB-C vers bornier) ; **U1 n'est pas monté** : un fil relie ses pastilles 1 (+Vin) et 3 (+Vout), la
-pastille 2 reste vide. D1 garde la protection contre l'inversion des fils. Les réseaux gardent leur nom (`V12` vaut alors
-≈ 4,6 V). Ne **jamais** brancher un bloc 12 V sur une carte montée ainsi : le 12 V arriverait sur le XIAO et les LED IR.
+Le 5 V entre par la prise USB-C du XIAO et ressort par sa patte 5V (réseau `+5V`). Il n'y a ni diode ni régulateur sur la
+carte : **ne jamais brancher une autre source de 5 V** (sur TP2 par exemple) pendant que l'USB est branché. Pour
+reprogrammer : débrancher le bloc et brancher le PC à la place.
 
 ### 4.2 Page CARTE
 
 | Repère | Composant | Pièce | Pattes → réseau |
 |---|---|---|---|
-| A1 | XIAO ESP32-C3 | fiche perso « XIAO ESP32-C3 (THT) » | 5V → `5V_CARTE` ; GND → `GND` ; 3V3 → `3V3` ; D1 → `MICRO` ; D5 → `LED_SON` ; D7 → `IR_CMD` ; D10 → `LED_IR` ; autres non connectées |
-| DA | Schottky 1 A : empêche l'USB du XIAO de remonter dans le +5V | 1N5819 | A → `+5V` ; K → `5V_CARTE` |
-| C8 | électrolytique 10 µF 16 V | UVR1C100MDD | + → `5V_CARTE` ; − → `GND` |
+| A1 | XIAO ESP32-C3 | fiche perso « XIAO ESP32-C3 (THT) » | 5V → `+5V` ; GND → `GND` ; 3V3 → `3V3` ; D1 → `MICRO` ; D5 → `LED_SON` ; D7 → `IR_CMD` ; D10 → `LED_IR` ; autres non connectées |
+| C8 | électrolytique 10 µF 16 V | UVR1C100MDD | + → `+5V` ; − → `GND` |
 
 ### 4.3 Page PÉRIPHÉRIQUES
 
@@ -86,10 +79,15 @@ Micro :
 
 | Repère | Composant | Pièce | Pattes → réseau |
 |---|---|---|---|
-| J5 | JST-XH 3 broches « vers micro MAX4466 » | B3B-XH-A(LF)(SN) | 1 → `3V3` ; 2 → `GND` ; 3 → `MICRO` |
-| C9 | céramique 100 nF, découplage du micro | C320C104K5R5TA | `3V3` → `GND` |
+| J5 | JST-XH 3 broches « vers micro MAX4466 » | B3B-XH-A(LF)(SN) | 1 → `3V3_MIC` ; 2 → `GND` ; 3 → `MICRO` |
+| R6 | 100 Ω, filtre d'alimentation du micro | résistance 1/4 W | `3V3` → `3V3_MIC` |
+| C11 | électrolytique 100 µF 16 V, filtre du micro | KM101M016E110A | + → `3V3_MIC` ; − → `GND` |
+| C9 | céramique 100 nF, découplage du micro | C320C104K5R5TA | `3V3_MIC` → `GND` |
 
 Le micro est alimenté en 3,3 V : sa sortie est centrée sur VCC / 2 et l'entrée analogique ne monte qu'à 3,3 V.
+
+R6 et C11 filtrent cette alimentation (coupure ≈ 16 Hz) : le 2026-11-30, de faux bips suivaient les émissions Wi-Fi. **Effet à
+vérifier à l'usage** ; sans filtre : un fil à la place de R6 et C11 non monté.
 
 Émission IR :
 
@@ -112,24 +110,17 @@ LED témoins :
 | R5 | 330 Ω | PCF14JT330R | `LED_IR` → `LED_IR_R` |
 | D7 | LED rouge 5 mm | XL-502SURC (A = 1, K = 2) | A → `LED_IR_R` ; K → `GND` |
 
-Points de test (pastilles) : `V12`, `+5V`, `3V3`, `MICRO`, `IR_K` (collecteur : impulsions IR), `GND`.
+Points de test : `+5V`, `3V3`, `MICRO`, `IR_K` (collecteur : impulsions IR), `GND`.
 
-Hors carte, non dessinés (connecteurs nommés « vers … ») : bloc secteur 12 V, module micro MAX4466,
+Hors carte, non dessinés (connecteurs nommés « vers … ») : bloc USB 5 V, module micro MAX4466,
 2 LED IR en série (IR333C-A ; le PCB garde le nom HIR204C dans le libellé de J6).
 
 ## 5. Dimensionnement
 
 ### 5.1 Alimentation
 
-- D1 : 0,25 A côté 12 V → 1N5819 (1 A) suffit.
-- U1 : R-78E5.0-1.0 (1 A) ≈ 2 × la pointe estimée ; un régulateur linéaire 7805 dissiperait (12 − 5) × 0,5 = 3,5 W :
-  exclu.
-- DA : même rôle que sur la borne Squash (XIAO alimenté par sa broche 5V, USB branché pour le reflashage).
-
-**Alimentation USB 5 V (2026-10-29)** : tout le nœud fonctionne en 5 V ; le 12 V ne servait qu'au R-78E. Budget de tension
-avec U1 remplacé par un pont : bloc 5 V − D1 (0,35 à 0,45 V à 0,5 A) → `+5V` ≈ 4,6 V ; − DA → XIAO ≈ 4,2 V, suffisant pour
-son régulateur 3,3 V. Bloc USB d'au moins 1 A (pointe ≈ 0,5 A). Alimenter par la prise USB-C du XIAO ne convient pas : DA
-empêche cette prise d'alimenter `+5V`, donc les LED IR resteraient éteintes (DA ne doit pas être pontée).
+Pointe estimée : ≈ 0,5 A → bloc USB d'au moins 1 A. Le `+5V` est directement celui du bloc (≈ 5 V, sans chute de diode).
+**Essai sur platine le 2026-12-24 : LED IR alimentées par le 5 V du C3, avec 197 Ω en série et 100 µF : fonctionne.**
 
 ### 5.2 Émission IR
 
@@ -141,7 +132,7 @@ d'essai actuel (HIR204C) fonctionne à 1,80 m avec environ 15 mA (6 V, 197 Ω en
 
 | Repère | Calcul | Valeur | IR Box ESP32 1.0 |
 |---|---|---|---|
-| R3 (série LED) | alimentation USB : (4,6 − 2 × 1,4 − 0,2) / 0,09 A ≈ 18 Ω (bloc 12 V : (5 − 2,8 − 0,2) / 0,1 = 20 Ω) | **18 Ω** 1/4 W (≈ 90 mA) ; 22 Ω avec le bloc 12 V | 5 Ω (≈ 0,35 A) |
+| R3 (série LED) | (5 − 2 × 1,4 − 0,2) / 22 Ω ≈ 0,09 A | **22 Ω** 1/4 W (≈ 90 mA) avec les IR333C-A ; à confirmer par essais (197, 47, 22 Ω) | 5 Ω (≈ 0,35 A) |
 | R1 (base) | courant de base = 100 mA / 10 = 10 mA ; (3,3 − 0,8) / 10 mA = 250 Ω | 220 Ω (≈ 11 mA) | 197 Ω |
 | R2 (rappel) | LED IR éteinte tant que la broche n'est pas pilotée | 10 kΩ | absente |
 | R4 (LED bleue) | (3,3 − ≈ 2,9) / 4 mA | 100 Ω (2 à 5 mA) | — |
@@ -150,7 +141,8 @@ d'essai actuel (HIR204C) fonctionne à 1,80 m avec environ 15 mA (6 V, 197 Ω en
 Sécurité : si la broche IR restait bloquée à l'état haut, les LED recevraient ≈ 90 mA en continu (sous leur limite de
 100 mA) et R3 dissiperait 0,18 W (< 0,25 W). Avec les 5 Ω de l'IR Box, ce serait 0,35 A en continu dans les LED.
 
-Pour aller plus loin si la portée manque : 15 Ω → ≈ 135 mA en crête (encore raisonnable, en 1/2 W). Le faisceau
+Ne pas descendre sous 22 Ω : le courant dépasserait les 100 mA permis en continu. Avec des HIR204C : 47 Ω au moins tant que
+leur fiche technique n'a pas été vérifiée. Le faisceau
 des IR333C-A est étroit (20°) : le couvercle du boîtier doit regarder le chauffage.
 
 Défaut de l'IR Box à NE PAS reprendre : LED L1 + 100 Ω entre la base et la masse (vole le courant de base, ne s'allume
@@ -158,15 +150,15 @@ presque pas). Ici la LED témoin a sa propre broche.
 
 ## 6. Boîtier et mécanique
 
-**Boîtier imprimé en 3D, tracé le 2026-10-24** : `Capteur/boitier/NoeudChauffageSdb/` (source `boitier_noeud.scad`,
+**Boîtier imprimé en 3D, tracé le 2026-10-24, révisé le 2026-12-24** : `Capteur/boitier/NoeudChauffageSdb/` (source `boitier_noeud.scad`,
 STL, aperçus, fiche « Boîtier NoeudChauffageSdb.md » avec le détail, le montage et les cotes à vérifier avant impression).
 
 - Fixé à plat au mur de la salle de bain (à l'abri), par 4 oreilles ; **couvercle face au chauffage** (≈ 1,80 m).
-- Carte tournée de 180° : prise USB-C à gauche (fente), J1 / J5 / J6 en haut, LED témoins en bas ; placement inchangé.
-- Seul le câble d'alimentation (USB 5 V depuis le 2026-10-29) sort, par la paroi droite (fente + serre-câble).
+- Carte tournée de 180° : prise USB-C à gauche (fente), J5 / J6 en haut, LED témoins en bas ; placement inchangé.
+- Seul le câble USB-C d'alimentation sort, par la fente de la paroi gauche.
 - **Micro et LED IR à l'intérieur**, sous le couvercle : micro vissé (M2) derrière une grille de 7 trous, LED IR passées
   dans 2 trous du couvercle (le PETG opaque arrête l'infrarouge).
-- LED témoins D6 / D7 visibles par 2 trous du couvercle : **les souder avec 16,4 mm de patte** entre la carte et la
+- LED témoins D6 / D7 visibles par 2 trous du couvercle : **les souder avec 14,4 mm de patte** entre la carte et la
   collerette (tubes-guides du couvercle).
 - Antenne Wi-Fi souple 40 × 20 mm contre la paroi basse.
 
@@ -178,12 +170,12 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 
 | Mesure | Où | Comment |
 |---|---|---|
-| Courant total 5 V | JP1 | retirer le cavalier, ampèremètre à sa place ; noter repos, Wi-Fi, émission IR |
+| Courant total 5 V | câble USB | testeur USB entre le bloc et le câble ; noter repos, Wi-Fi, émission IR |
 | Courant IR | JP2 | idem pendant une émission (valeur moyenne à l'ampèremètre, crête à l'oscilloscope sur R3) |
 | Impulsions IR | point de test `IR_K` | oscilloscope : forme et tension de saturation du 2N2222A |
-| Tensions | points de test `V12`, `+5V`, `3V3` | stabilité pendant les pointes Wi-Fi et IR |
-| Portée IR | — | essais de R3 : 47 Ω, puis 18 Ω, puis 15 Ω, à la distance réelle (1,80 m) |
-| Échauffement | D1, R3, Q1 | au doigt ou thermomètre après une série d'émissions |
+| Tensions | points de test `+5V`, `3V3` | stabilité pendant les pointes Wi-Fi et IR |
+| Portée IR | — | essais de R3 : 197 Ω, puis 47 Ω, puis 22 Ω, à la distance réelle (1,80 m), sur la carte de test à broches femelles |
+| Échauffement | R3, Q1 | au doigt ou thermomètre après une série d'émissions |
 
 ## 8. Circuit imprimé réalisé (EasyEDA Pro)
 
@@ -192,40 +184,40 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 | Élément | Valeur |
 |---|---|
 | Projet | cloud (Online Mode) « NoeudChauffageSdb » ; sauvegarde locale : `pcb/NoeudChauffageSdb/NoeudChauffageSdb.epro2` |
-| Schéma | « NoeudChauffageSdb », 3 pages : Alimentation, Carte, Périphériques ; 29 composants, 16 réseaux, 60 liaisons ; pages aérées (composants regroupés par fonction, dans le sens du signal) |
-| Exports | `pcb/NoeudChauffageSdb/` : 2D_PCB_…png, 3D_PCB_…png, PCB_PCB_…png (vues de la carte), PDF_…zip (schéma et PCB en PDF) |
+| Schéma | « NoeudChauffageSdb », 3 pages : Alimentation, Carte, Périphériques ; 23 composants, 48 liaisons |
+| Exports | `Gerber_NoeudChauffageSdb_V1.0_2026-12-24.zip` (fabrication), `NoeudChauffageSdb.epro2`, `BOM_NoeudChauffageSdb.xlsx` ; les vues PNG et le PDF datés d'octobre montrent **l'ancien dessin** |
 | Règles | « THT soudure main JLCPCB » (notice du modèle de règles) |
-| Classes | PUISSANCE 1,0 mm (`V12_J`, `V12`, `5V_REG`, `+5V`, `5V_CARTE`, `GND`, `IR_V`, `IR_A`, `IR_K`) ; ALIM_3V3 0,6 mm (`3V3`) ; signaux 0,4 mm |
+| Classes | puissance 1,0 mm (`+5V`, `IR_V`, `IR_A`, `IR_K`) ; 0,6 mm (`3V3`, `3V3_MIC`) ; signaux 0,4 mm |
 | Couronnes | ≥ 0,4 mm partout (fiches personnelles du § 8.5), pastilles THT 1,8 mm sur les composants courants |
 
 ### 8.2 Carte et placement
 
 - **64 × 48 mm**, 2 couches ; **4 trous de fixation M3** non métallisés (Ø 3,2 mm) à 3,5 mm de chaque coin.
-- **Bord bas** : tout ce qui part sur fil ou se mesure à la pince : J1 (12 V), J6 (LED IR), J5 (micro), points de
-  test `MICRO` et `GND`. Le bornier J1 et la prise J5 sont tournés de 180° pour que **l'entrée des fils soit
-  tournée vers le bord** : sur J1, le + est à droite et le − à gauche ; sur J5, de gauche à droite : MICRO, GND, 3V3.
-- **Bord droit** : prise USB-C du XIAO, accessible pour le reflashage.
+- **Bord bas** : ce qui part sur fil : J6 (LED IR) et J5 (micro), et les points de test `MICRO` et `GND`. J5 est tourné de 180° :
+  de gauche à droite, MICRO, GND, 3V3.
+- **Bord droit** : prise USB-C du XIAO (alimentation et reflashage).
 - **Bord haut** : LED témoins D6 (bleue, son) et D7 (rouge, IR).
-- Alimentation à gauche (J1 → D1 → C1 → U1 → JP1), émission IR au centre (JP2, R3, C10, Q1, R1, R2), XIAO à droite.
+- Émission IR au centre (JP2, C7, R3, C10, Q1, R1, R2), XIAO à droite, filtre du micro (R6, C11, C9) entre J5 et le XIAO ;
+  le quart gauche reste libre. Format, trous, XIAO et LED sont ceux du dessin d'octobre.
 - Modèles 3D vérifiés (XIAO tourné de −90°, composants posés à plat sur la carte).
 
 ### 8.3 Routage
 
 | Élément | Réalisé |
 |---|---|
-| Réseaux routés | 16, aucune liaison ouverte |
-| Largeurs | puissance 1,0 mm, `3V3` 0,6 mm, signaux 0,4 mm |
-| Masse | plan `GND` coulé sur les 2 faces, rayons thermiques sur les pastilles, 29 vias de couture |
+| Liaisons | 48, aucune ouverte |
+| Largeurs | puissance 1,0 mm, `3V3` et `3V3_MIC` 0,6 mm, signaux 0,4 mm |
+| Masse | plan `GND` coulé sur les 2 faces, rayons thermiques sur les pastilles, 27 vias de couture |
 | Gouttes (teardrops) | posées sur toutes les pastilles et vias (Tools → Teardrop), plans recoulés ensuite (Tools → Copper Manager → Rebuild All) |
-| Contrôle des règles | **0 erreur** ; schéma et PCB identiques (60 liaisons) |
+| Contrôle des règles | **0 erreur** ; schéma et PCB identiques (48 liaisons) |
 
 ### 8.4 Sérigraphie (face dessus)
 
-- Titre : « Noeud Chauffage Sdb » et « V 1.0 - Octobre 2026 ».
-- Prises : « 12 V » (J1, broches + et −), « LED IR » (J6, broches + et −), « MICRO » (J5, broches MICRO, GND, 3V3 de gauche à droite).
-- Cavaliers de mesure : « I 5V » (JP1, courant total 5 V) et « I IR » (JP2, courant des LED IR) ; « I » = intensité.
-- Points de test : V12, +5V, 3V3, MICRO, IR_K, GND (à côté des repères TP1 à TP6).
-- Modules : « XIAO ESP32-C3 » (A1) et « R-78E5.0-1.0 » (U1).
+- Titre : « Noeud Chauffage Sdb » et « V 1.0 - Decembre 2026 » ; « ALIM : USB-C 5 V ».
+- Prises : « LED IR » (J6, broches + et −), « MICRO » (J5, broches MICRO, GND, 3V3 de gauche à droite).
+- Cavalier de mesure : « I IR » (JP2, courant des LED IR) ; **à laisser en place**, sinon les LED IR ne sont pas alimentées.
+- Points de test : +5V, 3V3, MICRO, IR_K, GND (à côté des repères TP2 à TP6).
+- Module : « XIAO ESP32-C3 » (A1).
 - Contrôle : aucun texte sur une pastille, un via ou un trou ; hauteur mini 0,81 mm (noms des broches de J5).
 
 ### 8.5 Fiches personnelles utilisées
@@ -233,22 +225,22 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 | Fiche (bibliothèque perso) | Repères | Pourquoi |
 |---|---|---|
 | XIAO ESP32-C3 (THT) | A1 | barrettes femelles, pattes numérotées 1–14, pastilles 1,8 mm |
-| Bornier XY301V 2P pas 5,0 agrandi (THT) | J1 | couronne agrandie (pastille 2,4 / trou 1,2) |
 | 2N2222A TO-92 pas 2,54 (THT) | Q1 | pattes écartées pour la soudure à la main (1 = E, pastille carrée) |
-| Résistance 1/4 W (THT) | R1–R5 | une seule empreinte pas 10,16 mm, pastille 1,8 mm |
-| Condensateur électrolytique D5 pas 2,0 (THT) | C1, C8 | couronne agrandie |
-| Condensateur électrolytique D6,3 pas 2,5 (THT) | C6, C10 | couronne agrandie |
+| Résistance 1/4 W (THT) | R1–R6 | pas 10,16 mm, pastille 1,8 mm ; trou porté à **1,0 mm** dans ce projet pour accepter des broches femelles |
+| Condensateur électrolytique D5 pas 2,0 (THT) | C8 | couronne agrandie |
+| Condensateur électrolytique D6,3 pas 2,5 (THT) | C10, C11 | couronne agrandie |
 | LED 5 mm (THT) | D6, D7 | A = 1 sur les deux LED |
 | JST-XH 2P (THT) / JST-XH 3P (THT) | J6 / J5 | couronne agrandie |
-| Point de test (THT) | TP1–TP6 | couronne agrandie |
+| Point de test (THT) | TP2–TP6 | couronne agrandie |
 
 ### 8.6 Reste à faire
 
-- [x] Export `.epro2` dans `pcb/NoeudChauffageSdb/` (Fichier → Enregistrer sous → Project save as local → epro2 V3).
+- [x] Exports Gerber, `.epro2` et nomenclature (2026-12-24).
+- [ ] Vues 2D / 3D et PDF du schéma à réexporter.
 - [ ] Commit (procédure NAS de Pilotage_Maison, sans `global.h`).
-- [ ] Commande JLCPCB (fichiers de fabrication depuis EasyEDA ; options de commande à choisir).
-- [x] Tracé du boîtier imprimé (2026-10-24, § 6).
-- [ ] À réception : mesures du § 7 ; cotes à vérifier avant impression du boîtier.
+- [ ] Commande JLCPCB (5 cartes, 1,6 mm, sans assemblage).
+- [x] Boîtier adapté à cette carte (2026-12-24, § 6).
+- [ ] À réception : carte de test à broches femelles sur R3, R6 et C11 ; mesures du § 7.
 
 ## 9. Pièces LCSC (références EasyEDA)
 
@@ -257,10 +249,6 @@ existent.
 
 | Pièce | part_uuid |
 |---|---|
-| XY301V-A-5.0-2P | e730523cb824432a9a1d9eff97956ba1 |
-| 1N5819 YFW (K = 1, A = 2) | 1ee72050fd6a4fcc98af0c234119faba |
-| 25YXF47MEFC5X11 | cd7b80a500f2450da11c7d3827af885b |
-| R-78E5.0-1.0 Recom | d278c4b2403c42c986a9d5d38b36bacd |
 | KM101M016E110A | 0d9946191a824314ba3471ab80afdb43 |
 | C320C104K5R5TA | ae110dce71644cc0a180ce765b3811e3 |
 | UVR1C100MDD | 2f6c34bd2b064833b9ae0fcaed4dffac |
@@ -275,4 +263,4 @@ existent.
 | XL-502UBC (bleue) | c3ab3a2f55bc4832809069ffaafbb617 |
 | XL-502SURC (rouge) | f4748221d73945ed8ad3e799566e1ea0 |
 
-Barrettes mâles JP1, JP2 et points de test : à choisir à la pose.
+Barrette mâle JP2 et points de test : à choisir à la pose.
