@@ -183,9 +183,9 @@ But : connaître les vraies limites hautes en puissance pour dimensionner les ca
 
 | Élément | Valeur |
 |---|---|
-| Projet | cloud (Online Mode) « NoeudChauffageSdb » ; sauvegarde locale : `pcb/NoeudChauffageSdb/NoeudChauffageSdb.epro2` |
+| Projet | cloud (Online Mode) « NoeudChauffageSdb » ; sauvegarde locale : `pcb/NoeudChauffageSdb/NoeudChauffageSdb_Projet_2026-12-24.epro2` |
 | Schéma | « NoeudChauffageSdb », 3 pages : Alimentation, Carte, Périphériques ; 23 composants, 48 liaisons |
-| Exports | `Gerber_NoeudChauffageSdb_V1.0_2026-12-24.zip` (fabrication), `NoeudChauffageSdb.epro2`, `BOM_NoeudChauffageSdb.xlsx` ; vues `2D_`, `3D_` et `PCB_` et PDF du schéma datés du 2026-12-24 |
+| Exports | `NoeudChauffageSdb_Gerber_2026-12-24.zip` (fabrication), `NoeudChauffageSdb_Projet_2026-12-24.epro2`, `BOM_NoeudChauffageSdb.xlsx` ; vues `NoeudChauffageSdb_2D`, `_3D`, `_PCB` et `_Schemas` du 2026-12-24 |
 | Règles | « THT soudure main JLCPCB » (notice du modèle de règles) |
 | Classes | puissance 1,0 mm (`+5V`, `IR_V`, `IR_A`, `IR_K`) ; 0,6 mm (`3V3`, `3V3_MIC`) ; signaux 0,4 mm |
 | Couronnes | ≥ 0,4 mm partout (fiches personnelles du § 8.5), pastilles THT 1,8 mm sur les composants courants |

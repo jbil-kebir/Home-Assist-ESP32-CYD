@@ -182,11 +182,12 @@ Fiches EasyEDA réutilisables : XIAO ESP32-S3 + Wio-SX1262 (carte Capteur S3), 1
    - **Côté gauche** : antenne gravée du DevKit (dépasse du bord, sans cuivre dessous), fentes d'aération, DHT20 contre
      la paroi, loin du MP1584EN.
 
-## 7. Circuit imprimé (état au 2026-10-23 : placé, routé, sérigraphie complète)
+## 7. Circuit imprimé (état au 2026-12-24 : V 1.0 prête à commander)
 
 Projet EasyEDA Pro **en ligne** « Controleur HA » (pages Alimentation, Carte, Voyant), copie exportée
-`Controleur_2026-10-23.epro2` avec les vues `Controleur_2D/3D/PCB_2026-10-23.png` et les schémas
-`Controleur_Schemas_2026-10-23.zip`. Fabrication prévue comme la borne Squash (JLCPCB, 2 couches, 1,6 mm, HASL,
+`Controleur_Projet_2026-12-24.epro2`. **Fichier à envoyer à JLCPCB : `Controleur_Gerber_2026-12-24.zip`** ; son contenu
+dessiné : `Controleur_Gerber_apercu_2026-12-24.png` (sérigraphie, cuivre dessus, cuivre dessous). Vues et schémas du même jour :
+`Controleur_2D`, `_3D`, `_PCB` et `_Schemas`. Fabrication prévue comme la borne Squash (JLCPCB, 2 couches, 1,6 mm, HASL,
 tout traversant soudé à la main).
 
 ### 7.1 Carte et placement
@@ -246,9 +247,12 @@ passer de piste entre elles : rien ne doit traverser sa bande. D'où deux choix 
 **Reprise du 2026-11-01** : empreinte de A1 aux cotes du MP1584EN reçu (pistes 12V_SW et +5V de A1 reprises, un via GND
 supprimé) ; J2 tourné de 180° (pistes 12V / 12V_SW refaites, un via GND déplacé). DRC 0, zones recoulées, 3D vérifiée.
 
+**Reprise du 2026-12-24** : textes IN et OUT de A1 corrigés (d'anciens textes, inversés, étaient restés superposés) : OUT à gauche,
+IN à droite. Schéma et carte comparés (aucun écart). Gouttes posées (28 dessus, 31 dessous), plans recoulés, DRC 0, Gerber contrôlé à l'image.
+
 ### 7.3 Sérigraphie
 
 Repères hors des contours, 1,1 mm, droits (DA à 90°, diode verticale). Noms des connecteurs (1,1 mm) et des broches
 (1,0 mm) : « J1 12V », « INTER J2 », « J3 DHT20 » + 3V3 GND SCL SDA, « J4 LED » + / −. Contours des modules A1, A2 et A4.
 
-**Suite** : fichiers de fabrication (Gerber) et commande ; boîtier imprimé ; `global.h` au flashage (§ 1).
+**Suite** : commande de la carte ; hauteurs mesurées sur la carte montée, puis boîtier imprimé ; `global.h` au flashage (§ 1).

@@ -32,7 +32,7 @@ ce qui est hors carte.
 | Barrette femelle 2 × 4 au pas de 2,54 mm | 1 | support de A4 (PM254-2-04-Z-8.5) |
 | Barrette femelle 1 broche au pas de 2,54 mm | 4 | support de A1 (une par borne ; le module a 2 trous par borne, un seul suffit) |
 | Picots mâles pour A1 | 4 | à souder sous le module |
-| Vis M3 dans le PETG | 4 | fixation de la carte (trous aux 3 coins libres + bord gauche) |
+| Vis M3 × 8 + rondelle de 0,6 mm | 4 | fixation de la carte (trous aux 3 coins libres + bord gauche) |
 
 ## 3. Hors carte
 
@@ -48,6 +48,7 @@ ce qui est hors carte.
 | Antenne LoRa souple U.FL 40 × 10 mm | 1 | fournie avec le kit Wio-SX1262, collée en haut de la paroi droite |
 | Antenne Wi-Fi souple U.FL 40 × 20 mm | 1 | fournie avec le XIAO ESP32-S3, collée contre la paroi gauche |
 | Boîtier imprimé en 3D | 1 | `Home-Assist/boitier/` (boîte + couvercle, PETG) |
+| Insert fileté M3 × 5,7 | 8 | 4 plots de la carte, 4 colonnes du couvercle |
 | Vis M3 × 8 (couvercle) | 4 | dans les colonnes des coins |
 | Vis à bois Ø 4 tête fraisée | 2 | oreilles, si le boîtier est fixé à l'étagère |
 | Patins caoutchouc adhésifs | 4 | sous le fond |
