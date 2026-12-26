@@ -1,3 +1,16 @@
+4.9
+Sauvegarde de la configuration (26/12/2026), bouton « Sauvegarde » de la page d'accueil (/config, mot de passe de /update) :
+    - EXPORT : réglages de la carte dans un fichier JSON ; mots de passe seulement si la case est cochée.
+    - IMPORT en deux temps : vérification (tableau actuel / nouveau, rien n'est écrit), puis application (réglages écrits et
+      relus, redémarrage). Jamais repris : broches, états en cours, clés obsolètes, réglages d'écran sur une carte sans
+      écran. Réglages absents du fichier : gardés. Fichier d'un CYD auxiliaire refusé par un principal, et inversement ;
+      CYD principal et contrôleur sans CYD interchangeables. Bibliothèque ajoutée : ArduinoJson 7.4.3.
+Contrôleur sans CYD (profil principal-sans-cyd, carte V 1.0 ; essayé sur platine le 26/12/2026) :
+    - CC1101 CS sur GPIO 21, thermomètre local DHT20 (SDA 5, SCL 26) ; dessins remplacés par un écran absent (global.h).
+    - Correction : sans DHT20 au démarrage, le programme restait bloqué quand les traces des capteurs étaient éteintes
+      (Wire.endTransmission() dans un DBG, MyDHT20.cpp).
+    - Profil principal-sans-cyd-essai : MQTT et émissions radio coupés, Wi-Fi de secret.h.
+
 4.8
 Thermostat « Chauffage RDC » de Home Assistant (23/11/2026) : les appareils 433 MHz (CRCDevice) acceptent ON_FORCE /
     OFF_FORCE, comme la chaudière : commande exécutée même appareil désactivé, qui est réactivé (ENABLER) ; après

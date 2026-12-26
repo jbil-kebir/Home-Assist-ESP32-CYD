@@ -38,6 +38,7 @@
 
 // === OBJETS GLOBAUX ===
 #include "MyOta.h"
+#include "CSauvegarde.h"
 #include "secret.h"   // OTA_MOT_DE_PASSE (exclu du dépôt ; modèle : secret.exemple.h)
 CConfig config(NOM_EQUIPEMENT);
 CWifi mWifi[MAX_WIFI_NETS];
@@ -353,6 +354,12 @@ void setup() {
                [](const char* topic, const char* msg) { mqtt.publish(topic, msg, true); },
                []() { return mDateTime.getDate() + " " + mDateTime.getTime(); });
     gOta.ajoutePagesWeb(webServer.serveur());
+    // Export et import de la configuration : page /config, même mot de passe que /update
+    gSauvegarde.begin(NVS_NAME_SPACE, OTA_MOT_DE_PASSE, String(VERSION),
+                      []() { return config.nomEquipement; },
+                      []() { return mDateTime.getDate() + " " + mDateTime.getTime(); },
+                      MyWebServer::estCleObsolete);
+    gSauvegarde.ajoutePagesWeb(webServer.serveur());
   }
   
   #if defined(DISABLE_EFFECTEUR_CHAUDIERE) || defined(DISABLE_EFFECTEUR_RC_SWITCH)

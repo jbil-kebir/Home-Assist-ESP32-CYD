@@ -50,6 +50,12 @@ void CMqtt::begin(String sserv/*=""*/, uint16_t uiport/*=0*/, String user/*=""*/
 }
 
 void CMqtt::reconnect() {
+  #ifdef ESSAI_SANS_MQTT   // Profil principal-sans-cyd-essai : seul point de connexion, publications ignorées ensuite
+  static bool sbAnnonce = false;
+  if (!sbAnnonce) Serial.println("ESSAI : MQTT coupé (profil principal-sans-cyd-essai)");
+  sbAnnonce = true;
+  return;
+  #endif
   while (!client.connected()) {
     DBG(DBG_MQTT, "Connexion MQTT...");
     String clientId = "CYD_AD200_" + String(random(0xffff), HEX);

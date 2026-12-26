@@ -76,6 +76,7 @@ void MyWebServer::handleRoot() {
         "<form action=\"/toggle_p\" method=\"POST\" style=\"display:inline;\"><button type=\"submit\" class=\"btn btn-orange\">Projecteur</button></form>"
         "<form action=\"/toggle_g\" method=\"POST\" style=\"display:inline;\"><button type=\"submit\" class=\"btn btn-yellow\">Guirlande</button></form>"
         "<form action=\"/logs\" method=\"GET\" style=\"display:inline;\"><button type=\"submit\" class=\"btn btn-gray\">Journal</button></form>"
+        "<form action=\"/config\" method=\"GET\" style=\"display:inline;\"><button type=\"submit\" class=\"btn btn-gray\">Sauvegarde</button></form>"
       "</div>"
 
       "<hr style=\"margin: 40px 0;\">"
@@ -893,23 +894,29 @@ void MyWebServer::handleNvs() {
   server.sendContent("");
 }
 
+static const char* clesObsoletes[] = {
+  "wifi_active", "wifi_nom", "wifi_password", "wifi_ssid", "wifi_subtopic",              // avant wifi_0_ / wifi_1_ / wifi_2_
+  "thnmd_active", "thnmd_id", "thnmd_nom", "thnmd_st", "thnmd_subtopic", "thnmd_wdog",   // remplacé par thnmf_
+  "pre_active", "pre_nom", "pre_subtopic", "pre_wdog",
+  "thCh1er_active", "thCh1er_nom",
+  "ecraff", "ecraff_max", "ecror_ecran", "ecrsleep_tout",                               // MyEcran : aff, or_ecran… sans préfixe
+  "wdog", "on_keep_size", "off_keep_size",
+  "Chactive", "Chst", "guirl_st", "guirlande_state", "csdb_st", "pr_active",
+  "Pr_active", "Pr_st", "Gu_active", "Gu_st",                                            // préfixe provisoire du constructeur
+  "bat_active", "bat_nom", "bat_st", "bat_subtopic", "bat_wdog",
+  "ecr_act", "ecr_max", "ecr_ecr_act", "ecr_ecr_max", "ecr_or_ecran", "ecr_sleep_tout",
+  "ecrecr_act", "ecrecr_max", "ecrihm"
+};
+
+bool MyWebServer::estCleObsolete(const String& cle) {
+  for (const char* k : clesObsoletes) if (cle == k) return true;
+  return false;
+}
+
 // Bouton de la page /nvs : suppression des clés qu'aucune version actuelle du code ne lit (relevé du 30/10/2026)
 // et des espaces de noms d'autres programmes (deep_sleep, cydmon : CydMonitor). Une clé absente est ignorée.
 void MyWebServer::handleNvsPurge() {
   static const char* espacesObsoletes[] = { "deep_sleep", "cydmon" };
-  static const char* clesObsoletes[] = {
-    "wifi_active", "wifi_nom", "wifi_password", "wifi_ssid", "wifi_subtopic",              // avant wifi_0_ / wifi_1_ / wifi_2_
-    "thnmd_active", "thnmd_id", "thnmd_nom", "thnmd_st", "thnmd_subtopic", "thnmd_wdog",   // remplacé par thnmf_
-    "pre_active", "pre_nom", "pre_subtopic", "pre_wdog",
-    "thCh1er_active", "thCh1er_nom",
-    "ecraff", "ecraff_max", "ecror_ecran", "ecrsleep_tout",                               // MyEcran : aff, or_ecran… sans préfixe
-    "wdog", "on_keep_size", "off_keep_size",
-    "Chactive", "Chst", "guirl_st", "guirlande_state", "csdb_st", "pr_active",
-    "Pr_active", "Pr_st", "Gu_active", "Gu_st",                                            // préfixe provisoire du constructeur
-    "bat_active", "bat_nom", "bat_st", "bat_subtopic", "bat_wdog",
-    "ecr_act", "ecr_max", "ecr_ecr_act", "ecr_ecr_max", "ecr_or_ecran", "ecr_sleep_tout",
-    "ecrecr_act", "ecrecr_max", "ecrihm"
-  };
   int nbSupprimees = 0;
   nvs_handle_t h;
   if (nvs_open(NVS_NAME_SPACE, NVS_READWRITE, &h) == ESP_OK) {

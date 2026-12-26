@@ -217,8 +217,10 @@ public:
   void updateDateHeure();
   void updateControleursEtEsclaves();
 
+  #ifdef __CYD__   // Sans CYD, GPIO 21 = CS du CC1101
   void eteindreEcran() {pinMode(TFT_BL, OUTPUT); digitalWrite(TFT_BL, LOW);}
   void allumerEcran() {pinMode(TFT_BL, OUTPUT); digitalWrite(TFT_BL, HIGH); delay(200);}
+  #endif
 };
 
 #endif // __MYECRAN_H__

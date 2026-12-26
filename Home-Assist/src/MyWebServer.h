@@ -39,6 +39,7 @@ public:
 
   void setup();
   void loop();
+  static bool estCleObsolete(const String& cle);   // Clé supprimée par le bouton de /nvs (exclue aussi de l'export, CSauvegarde)
   WebServer& serveur() { return server; }   // Pages ajoutées par d'autres modules (MyOta : /update)
 };
 

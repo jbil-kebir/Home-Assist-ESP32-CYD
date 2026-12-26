@@ -25,7 +25,10 @@ int MyDHT20::begin(const String pref) {
     DBG(DBG_CAPTEURS, "DHT20 non détecté ! SDA(%d)=%d SCL(%d)=%d au repos\n", mucSdaPin, niveauSda, mucSclPin, niveauScl);
     // Code retour I2C : 2 = pas d'acquittement de l'adresse, 4/5 = bus bloqué ou timeout
     Wire.beginTransmission(0x38);
-    DBG(DBG_CAPTEURS, "DHT20 : endTransmission(0x38) = %d\n", Wire.endTransmission());
+    // Hors de la trace : DBG n'évalue pas ses arguments quand la catégorie est éteinte, et sans endTransmission()
+    // le bus reste réservé (blocage sans fin au beginTransmission() suivant)
+    uint8_t ucRetour = Wire.endTransmission();
+    DBG(DBG_CAPTEURS, "DHT20 : endTransmission(0x38) = %d\n", ucRetour);
     DBG(DBG_CAPTEURS, "DHT20 : scan I2C :");
     int nb = 0;
     for (uint8_t adr = 1; adr < 127; adr++) {

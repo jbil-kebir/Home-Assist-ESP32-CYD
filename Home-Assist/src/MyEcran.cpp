@@ -86,8 +86,10 @@ static int eveilNoeud(int eveil, std::initializer_list<const CRemoteCapteurBase*
     mZoneAffichageIP.mvsControleurs = mvsControleurs;
     mZoneAffichageIP.mvsEsclaves = mvsEsclaves;
 
+    #ifdef __CYD__   // Sans CYD, GPIO 21 = CS du CC1101
     pinMode(TFT_BL, OUTPUT);
     digitalWrite(TFT_BL, HIGH);
+    #endif
     #ifdef __LOCAL_MODE__
     mBtnProjecteur.mDevice = mConfig.projecteur;
     mBtnGuirlande.mDevice = mConfig.guirlande;
@@ -594,7 +596,9 @@ int CEcran::remonteEtatEcranParMqtt() {
 }
 // Allume / éteint le rétroéclairage ; publie le nouvel état s'il change (veille, toucher, commande MQTT)
 void CEcran::setEcranAllume(bool allume) {
+  #ifdef __CYD__
   digitalWrite(TFT_BL, allume ? HIGH : LOW);
+  #endif
   if (mbEcranAllume == allume) return;
   mbEcranAllume = allume;
   remonteEtatEcranParMqtt();

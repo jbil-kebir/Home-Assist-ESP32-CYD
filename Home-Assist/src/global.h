@@ -28,7 +28,11 @@
 // Si la ligne est commentée en mode __LOCAL_MODE__, le thermomètre local
 // est un DHT20 (I2C). Voir plus loin les pins SDA/SCL.
 //----------------------------------------------------------------------------
+// principal-sans-cyd (nouvelle carte, 24/12/2026) : DHT20 sur J3 (SDA 5, SCL 26).
+//----------------------------------------------------------------------------
+#ifndef SANS_CYD
 #define __LOCAL_DS18B20__
+#endif
 #endif
 //----------------------------------------------------------------------------
 // Module à écran CYD : tous les profils sauf principal-sans-cyd (-DSANS_CYD).
@@ -49,6 +53,13 @@
 //----------------------------------------------------------------------------
 //#define DISABLE_EFFECTEUR_CHAUDIERE
 //#define DISABLE_EFFECTEUR_RC_SWITCH
+//----------------------------------------------------------------------------
+// ESSAI_SANS_MQTT : aucune connexion MQTT (voir CMqtt::reconnect()), pour essayer la platine sans CYD pendant que le
+// CYD principal est en service. Défini par le profil principal-sans-cyd-essai seulement, jamais ici.
+//----------------------------------------------------------------------------
+#if defined(ESSAI_SANS_MQTT) && !defined(SANS_CYD)
+#error "ESSAI_SANS_MQTT est reserve au profil principal-sans-cyd-essai"
+#endif
 
 //----------------------------------------------------------------------------
 // En mode __LOCAL_MODE__, si le DS18B20 n'est pas utilisé, le DHT20 est utilisé.
@@ -81,7 +92,7 @@
 #define XPT2046_CLK 25
 #define XPT2046_CS 33
 
-#define TFT_BL 21
+#define TFT_BL 21   // CYD seulement : sans CYD, GPIO 21 = CC1101_CS (ne jamais l'écrire, voir MyEcran)
 
 #define LED_RED 4
 #define LED_GREEN 16
@@ -94,7 +105,11 @@
 #ifdef __LOCAL_MODE__
 
 #define CC1101_GDO0 22
+#ifdef __CYD__
 #define CC1101_CS 27
+#else
+#define CC1101_CS 21   // Nouvelle carte sans CYD ; sur le CYD, GPIO 21 = rétroéclairage (TFT_BL)
+#endif
 #define CC1101_MOSI 23
 #define CC1101_MISO 19
 #define CC1101_SCK 18
@@ -146,7 +161,7 @@
 #define DELAI_ALERTE_DEFAUT_S 3600UL
 
 // Version du logiciel
-#define VERSION "4.8"
+#define VERSION "4.9"
 // Page Web (4.6) : signe ajouté au libellé des réglages qui ne s'appliquent pas à chaud. À tenir en accord avec
 // empreintesReglages (MyWebServer.cpp), qui décide réellement du redémarrage ou de la reconnexion MQTT
 #define MARQUE_REDEMARRAGE "<span class=\"mq-r\" title=\"Modification appliquée après un redémarrage\"> ↻</span>"
@@ -198,5 +213,30 @@ extern uint32_t gDebugFlags;
 #define DBG(cat, ...)   do { if (gDebugFlags & (cat)) { Serial.printf(__VA_ARGS__); gLogger.addf(__VA_ARGS__); } } while(0)
 // Macro pour Serial.println(str) — ajoute \n automatiquement
 #define DBGLN(cat, msg) do { if (gDebugFlags & (cat)) { Serial.println(msg); gLogger.add(String(msg).c_str()); } } while(0)
+
+//----------------------------------------------------------------------------
+// Sans CYD : pas d'écran. Rien ne doit être envoyé à un écran absent, jamais initialisé (ecran.* est appelé partout) :
+// TFT_eSPI est remplacé par un « écran absent » dont les fonctions de dessin ne font rien.
+//----------------------------------------------------------------------------
+#ifdef SANS_CYD
+#include <TFT_eSPI.h>   // Couleurs TFT_xxx
+class CTftAbsent {
+public:
+  template <typename... A> void init(A&&...) {}
+  template <typename... A> void setRotation(A&&...) {}
+  template <typename... A> void fillScreen(A&&...) {}
+  template <typename... A> void fillRect(A&&...) {}
+  template <typename... A> void drawRect(A&&...) {}
+  template <typename... A> void fillRoundRect(A&&...) {}
+  template <typename... A> void drawRoundRect(A&&...) {}
+  template <typename... A> void fillCircle(A&&...) {}
+  template <typename... A> void setTextColor(A&&...) {}
+  template <typename... A> int16_t drawString(A&&...) { return 0; }
+  template <typename... A> int16_t drawCentreString(A&&...) { return 0; }
+  template <typename... A> int16_t textWidth(A&&...) { return 0; }
+  template <typename... A> int16_t fontHeight(A&&...) { return 0; }
+};
+#define TFT_eSPI CTftAbsent
+#endif
 
 #endif // __GLOBAL_H__
