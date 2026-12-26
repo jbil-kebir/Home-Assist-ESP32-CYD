@@ -1,3 +1,12 @@
+3.2
+Sauvegarde de la configuration (26/12/2026), comme Home-Assist 4.9 : lien « Sauvegarde » de la page d'accueil (/config, mot
+    de passe de /update).
+    - EXPORT : réglages du relais dans un fichier JSON ; mots de passe seulement si la case est cochée.
+    - IMPORT en deux temps : vérification (tableau actuel / nouveau, rien n'est écrit), puis application (réglages écrits et
+      relus, redémarrage). États en cours jamais repris ; réglages absents du fichier : gardés ; seul un fichier de relais
+      est accepté. Commandes en attente pour les capteurs LoRa : non sauvegardées (en mémoire vive).
+    Module CSauvegarde identique à celui de Home-Assist. Bibliothèque ajoutée : ArduinoJson 7.4.3.
+
 3.1
 Commande MESURES (envoyée retenue par le CYD principal après son démarrage, Home-Assist 4.7) : ne remplace pas une
     commande déjà en attente (gardée de côté, mise en file quand celle-ci est retirée) ; message retenu effacé quand elle

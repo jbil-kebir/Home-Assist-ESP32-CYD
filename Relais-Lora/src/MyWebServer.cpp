@@ -58,7 +58,7 @@ void MyWebServer::handleRoot() {
         "<form action=\"/toggle_g\" method=\"POST\" style=\"display:inline;\"><button type=\"submit\" class=\"btn btn-yellow\">Guirlande</button></form>"
       "</div>"*/
 
-    html +=    "<p class=\"status\"><a href=\"/capteurs\">Capteurs LoRa</a> &nbsp;|&nbsp; <a href=\"/logs\">Journal</a></p>"
+    html +=    "<p class=\"status\"><a href=\"/capteurs\">Capteurs LoRa</a> &nbsp;|&nbsp; <a href=\"/logs\">Journal</a> &nbsp;|&nbsp; <a href=\"/config\">Sauvegarde</a></p>"
       "<hr style=\"margin: 40px 0;\">"
 
       "<form action=\"/save\" method=\"POST\">"

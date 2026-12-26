@@ -11,6 +11,7 @@
 #include "MyLoraRxTx.h"
 #include "FileCommandes.h"
 #include "MyOta.h"
+#include "CSauvegarde.h"
 #include "secret.h"   // OTA_MOT_DE_PASSE (exclu du dépôt ; modèle : secret.exemple.h)
 
 
@@ -142,6 +143,12 @@ void setup() {
                [](const char* topic, const char* msg) { mqtt.publish(topic, msg, true); },
                []() { return mDateTime.getDate() + " " + mDateTime.getTime(); });
     gOta.ajoutePagesWeb(webServer.serveur());
+    // Export et import de la configuration (3.2) : page /config, même mot de passe que /update
+    gSauvegarde.begin(NVS_NAME_SPACE, OTA_MOT_DE_PASSE, String(VERSION),
+                      []() { return config.nomEquipement; },
+                      []() { return mDateTime.getDate() + " " + mDateTime.getTime(); },
+                      nullptr);   // Pas de liste de clés obsolètes sur le relais
+    gSauvegarde.ajoutePagesWeb(webServer.serveur());
   }
 
   #ifndef __PREMIER_DEMARRAGE__

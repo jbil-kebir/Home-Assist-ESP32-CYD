@@ -17,8 +17,8 @@
 //   2) /config/applique : même contrôle refait, clés écrites puis relues, redémarrage aussitôt (sinon le programme
 //      pourrait réécrire ses anciens réglages, encore en mémoire vive).
 // Clés de la carte absentes du fichier : gardées. Broches, états en cours, clés obsolètes : jamais importés.
-// Module sans dépendance au reste du programme (sauf ETIQUETTE_FIRMWARE et __CYD__, global.h), pour être repris tel quel dans
-// Capteur et Relais-Lora.
+// Module sans dépendance au reste du programme (sauf ETIQUETTE_FIRMWARE et __CYD__, global.h) : copie identique dans
+// Home-Assist et Relais-Lora (comme MyOta), toute correction est à reporter dans l'autre. Prévu ensuite pour Capteur.
 //
 // Fichier JSON produit :
 //   { "format":1, "type":"pilotage-config", "appareil":"CYD-principal", "nom":"…", "version":"4.8", "date":"…",
@@ -37,7 +37,7 @@
 #define SAUVEGARDE_FINS_BROCHES "_pin", "_sda", "_scl"                    // liées à la carte
 #define SAUVEGARDE_FINS_ETATS   "_st", "boiler_state", "chaud_cmd",       /* état et dernière commande */ \
                                 "mnton", "mntav", "mntfin",               /* maintenance des appareils 433 MHz */ \
-                                "wkFDS", "dtSom", "dtRev"                 /* sommeil du CYD auxiliaire */
+                                "wkFDS", "dtSom", "dtRev"                 /* sommeil : CYD auxiliaire, relais */
 #define SAUVEGARDE_CLES_ETATS   "aff"                                     // nom exact : série affichée en cours
 // Mots de passe, d'après leur nom en minuscules (même règle que la page /nvs) : exportés seulement si demandé
 #define SAUVEGARDE_MOTS_SECRETS "pass", "pwd"

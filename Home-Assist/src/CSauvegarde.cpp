@@ -1,6 +1,8 @@
 #include "CSauvegarde.h"
 #include "global.h"
 #include <nvs_flash.h>
+#include <esp_random.h>
+#include <esp_idf_version.h>
 #include <ArduinoJson.h>
 #include <algorithm>
 
@@ -291,14 +293,28 @@ const char* CSauvegarde::raisonTri(ETri tri) {
 
 std::vector<CSauvegarde::SCle> CSauvegarde::listeCles() const {
   std::vector<SCle> cles;
-  nvs_iterator_t it = nvs_entry_find(NVS_DEFAULT_PART_NAME, msEspace.c_str(), NVS_TYPE_ANY);
+  nvs_iterator_t it = NULL;
+  // Parcours de la NVS : fonctions différentes selon la plateforme (IDF 5 : Relais-Lora ; IDF 4.4 : Home-Assist, Capteur)
+  #if ESP_IDF_VERSION_MAJOR >= 5
+  esp_err_t err = nvs_entry_find(NVS_DEFAULT_PART_NAME, msEspace.c_str(), NVS_TYPE_ANY, &it);
+  while (err == ESP_OK && it != NULL) {
+  #else
+  it = nvs_entry_find(NVS_DEFAULT_PART_NAME, msEspace.c_str(), NVS_TYPE_ANY);
   while (it != NULL) {
+  #endif
     nvs_entry_info_t info;
     nvs_entry_info(it, &info);
     String sCle(info.key);
     cles.push_back({sCle, info.type, trie(sCle)});
+    #if ESP_IDF_VERSION_MAJOR >= 5
+    err = nvs_entry_next(&it);
+    #else
     it = nvs_entry_next(it);   // libère l'itérateur en fin de liste
+    #endif
   }
+  #if ESP_IDF_VERSION_MAJOR >= 5
+  nvs_release_iterator(it);   // NULL accepté
+  #endif
   std::sort(cles.begin(), cles.end(), [](const SCle& a, const SCle& b) { return a.nom < b.nom; });
   return cles;
 }
@@ -479,7 +495,7 @@ bool CSauvegarde::analyse(SFichier& f, std::vector<SLigne>& lignes, String& sErr
     if (l.etat == LIGNE_MODIFIEE || l.etat == LIGNE_NOUVELLE) nbNecessaires += nbEntrees(l.type, l.nouveau);
   nvs_stats_t st;
   if (nvs_get_stats(NULL, &st) != ESP_OK || (int)st.free_entries - SAUVEGARDE_NVS_RESERVE < nbNecessaires) {
-    sErreur = "place insuffisante dans la mémoire des réglages (" + String(nbNecessaires) + " entrées nécessaires, voir /nvs)";
+    sErreur = "place insuffisante dans la mémoire des réglages (" + String(nbNecessaires) + " entrées nécessaires)";
     return false;
   }
   return true;

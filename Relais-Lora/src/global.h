@@ -89,7 +89,7 @@
 
 
 // Version du logiciel
-#define VERSION "3.1"
+#define VERSION "3.2"
 // Page Web (3.0) : signe ajouté au libellé des réglages qui ne s'appliquent pas à chaud. À tenir en accord avec
 // empreintesReglages (MyWebServer.cpp), qui décide réellement du redémarrage ou de la reconnexion MQTT
 #define MARQUE_REDEMARRAGE "<span class=\"mq-r\" title=\"Modification appliquée après un redémarrage\"> ↻</span>"
